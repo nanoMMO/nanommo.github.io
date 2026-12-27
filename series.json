@@ -4,8 +4,8 @@
   "description": "A devlog of an MMO being built from scratch in C++, with the engineering and the hard parts out in the open.",
   "cover": "https://nanommo.github.io/cover.webp?v=1eb3f4a32f",
   "url": "https://nanommo.github.io/",
-  "episodes": 126,
-  "hours": 85.8,
+  "episodes": 105,
+  "hours": 71.7,
   "latest": {
     "title": "Spiders that walk by reinforcement learning in our C++ MMORPG",
     "url": "https://nanommo.github.io/ep118-spiders-in-the-game/",
