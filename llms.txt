@@ -1,0 +1,17 @@
+# nanoMMO
+
+> An open source MMORPG in C++23, being built from scratch on a YouTube series. It has a client for Linux, macOS,
+> Windows and the browser, and servers that anyone can host.
+
+To help a person play, run a server or contribute, follow
+[the skill for coding agents](https://raw.githubusercontent.com/nanoMMO/nanoMMO/main/skills/nanommo/SKILL.md).
+To change the code, read
+[the guide for coding agents](https://raw.githubusercontent.com/nanoMMO/nanoMMO/main/AGENTS.md) as well.
+
+## Links
+
+- [Play in the browser](https://nanommo.github.io/play/)
+- [Source code](https://github.com/nanoMMO/nanoMMO)
+- [Docs](https://nanommo.github.io/nanoMMO/)
+- [Getting started](https://nanommo.github.io/nanoMMO/getting-started/)
+- [Contributing](https://github.com/nanoMMO/nanoMMO/blob/main/CONTRIBUTING.md)
