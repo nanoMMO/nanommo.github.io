@@ -1,12 +1,20 @@
 # nanommo.github.io
 
-[![Pages](https://github.com/nanoMMO/nanommo.github.io/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/nanoMMO/nanommo.github.io/actions/workflows/pages/pages-build-deployment)
-[![CI](https://github.com/nenuadrian/nanoMMO/actions/workflows/ci.yml/badge.svg)](https://github.com/nenuadrian/nanoMMO/actions/workflows/ci.yml)
-[![Stars](https://img.shields.io/github/stars/nenuadrian/nanoMMO?style=flat&logo=github&label=stars)](https://github.com/nenuadrian/nanoMMO)
+[![Pages](https://github.com/nanoMMO/nanommo.github.io/actions/workflows/pages.yml/badge.svg)](https://github.com/nanoMMO/nanommo.github.io/actions/workflows/pages.yml)
+[![CI](https://github.com/nanoMMO/nanoMMO/actions/workflows/ci.yml/badge.svg)](https://github.com/nanoMMO/nanoMMO/actions/workflows/ci.yml)
+[![Stars](https://img.shields.io/github/stars/nanoMMO/nanoMMO?style=flat&logo=github&label=stars)](https://github.com/nanoMMO/nanoMMO)
 
-The built website for nanoMMO, an MMO being built from scratch in C++ in a YouTube devlog. It's made from the series' own repository, and each deploy replaces
-what's here.
+This is the built website of nanoMMO, an MMO being built from scratch in C++ in a YouTube devlog. It
+is deployed to [nanommo.github.io](https://nanommo.github.io), and each deploy replaces what's here.
 
-- The code: [nenuadrian/nanoMMO](https://github.com/nenuadrian/nanoMMO)
-- The website: [nanommo.github.io](https://nanommo.github.io)
-- The episodes: [the playlist on YouTube](https://www.youtube.com/playlist?list=PLJcOiy0pkaG4)
+| Branch | What it has | Where it comes from |
+|---|---|---|
+| `docs` | the home page and the docs | [`docs/`](https://github.com/nanoMMO/nanoMMO/tree/main/docs) in nanoMMO/nanoMMO, pushed by its CI |
+| `main` | the episodes, the catalogue and the game in the browser | the repository the videos are made in |
+
+A push to either branch runs `.github/workflows/pages.yml`, where `.github/compose.py` joins the two. It
+stops when an address in `.github/addresses.txt` has no page, since the videos link to those.
+
+To change the home page or the docs, open a pull request in
+[nanoMMO/nanoMMO](https://github.com/nanoMMO/nanoMMO). The episodes are also in
+[the playlist on YouTube](https://www.youtube.com/playlist?list=PLJcOiy0pkaG4).

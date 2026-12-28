@@ -12,6 +12,6 @@ To change the code, read
 
 - [Play in the browser](https://nanommo.github.io/play/)
 - [Source code](https://github.com/nanoMMO/nanoMMO)
-- [Docs](https://nanommo.github.io/nanoMMO/)
-- [Getting started](https://nanommo.github.io/nanoMMO/getting-started/)
+- [Docs](https://nanommo.github.io/)
+- [Getting started](https://nanommo.github.io/getting-started/)
 - [Contributing](https://github.com/nanoMMO/nanoMMO/blob/main/CONTRIBUTING.md)
