@@ -10,9 +10,10 @@ is deployed to [nanommo.github.io](https://nanommo.github.io), and each deploy r
 | Branch | What it has | Where it comes from |
 |---|---|---|
 | `docs` | the home page and the docs | [`docs/`](https://github.com/nanoMMO/nanoMMO/tree/main/docs) in nanoMMO/nanoMMO, pushed by its CI |
+| `coverage` | the test coverage report | the tests in nanoMMO/nanoMMO, pushed by its CI |
 | `main` | the episodes, the catalogue and the game in the browser | the repository the videos are made in |
 
-A push to either branch runs `.github/workflows/pages.yml`, where `.github/compose.py` joins the two. It
+A push to one of them runs `.github/workflows/pages.yml`, where `.github/compose.py` joins them. It
 stops when an address in `.github/addresses.txt` has no page, since the videos link to those.
 
 To change the home page or the docs, open a pull request in

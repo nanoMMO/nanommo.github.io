@@ -48,7 +48,7 @@ LOST = f"""<script>
 def files(root):
     for path in root.rglob("*"):
         name = path.relative_to(root)
-        if path.is_file() and name.parts[0] not in (".git", ".github", "README.md"):
+        if path.is_file() and not {".git", ".github"} & set(name.parts):
             yield name.as_posix()
 
 
