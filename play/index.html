@@ -135,7 +135,7 @@
       var chosen = address.searchParams.get('gateway') || address.searchParams.get('offline') === '1';
       // The build's commit, which scripts/play-page.sh writes here, goes on the three files' addresses,
       // so a cache can't hand the page one file of a new build with another of the last one.
-      var build = '3dacd4e58606';
+      var build = '6877ae37a10b';
       var statusLine = document.getElementById('status');
       var canvas = document.getElementById('canvas');
       var Module = {
@@ -188,7 +188,7 @@
         var frame = document.createElement('iframe');
         frame.id = 'live';
         frame.title = 'nanoMMO';
-        frame.allow = 'autoplay; fullscreen; gamepad; clipboard-read; clipboard-write';
+        frame.allow = 'autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; keyboard-lock';
         frame.src =
           'https://' + live + '/nanommo_client.html?gateway=' + encodeURIComponent('wss://' + live);
         // Keys go to the game without a click first.
