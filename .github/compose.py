@@ -22,7 +22,7 @@ OLD = "nanoMMO"
 # Files of the series that the docs have too, or that this script writes.
 REPLACED = {"index.html", "404.html", "sitemap.xml", "sitemap-index.xml", "robots.txt"}
 # Pages of the docs that were the series' own, and which its visitor statistics count.
-COUNTED = ["index.html", "about/index.html", "story/index.html", "book/index.html"]
+COUNTED = ["index.html", "about/index.html", "story/index.html"]
 # Data that others read at the old address, such as the README's badge.
 DATA = ["coverage/badge.json", "coverage/badge.svg", "coverage/history.json", "search/search_index.json"]
 EPISODES = re.compile(r"(<!-- episodes -->).*?(<!-- /episodes -->)", re.S)

@@ -1,6 +1,5 @@
 /
 /about/
-/book/
 /compared-ryzom-core/
 /content-as-code/
 /discord/
