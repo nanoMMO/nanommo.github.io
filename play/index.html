@@ -130,7 +130,7 @@
     />
     <script>
       // The client logs in through the gateway in the page's address, and plays offline without one.
-      var live = '79.72.78.254';
+      var live = 'nanommo-live.nenuadrian.com';
       var address = new URL(window.location.href);
       var chosen = address.searchParams.get('gateway') || address.searchParams.get('offline') === '1';
       // The build's commit, which scripts/play-page.sh writes here, goes on the three files' addresses,
@@ -195,7 +195,7 @@
         frame.title = 'nanoMMO';
         frame.allow = 'autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; keyboard-lock';
         frame.src =
-          'https://' + live + '/nanommo_client.html?gateway=' + encodeURIComponent('wss://' + live);
+          'https://' + live + '/play/nanommo_client.html?gateway=' + encodeURIComponent('wss://' + live);
         // Keys go to the game without a click first.
         frame.onload = function () {
           frame.contentWindow.focus();
@@ -206,7 +206,7 @@
         startOwn();
       } else {
         // Resolves for a page that answers, whatever it says, since it's on another host.
-        fetch('https://' + live + '/nanommo_client.html', {
+        fetch('https://' + live + '/play/nanommo_client.html', {
           mode: 'no-cors',
           cache: 'no-store',
           signal: AbortSignal.timeout(2500),
