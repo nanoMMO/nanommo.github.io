@@ -9,7 +9,7 @@
 <html lang="en-GB">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content" />
     <title>Play nanoMMO in your browser</title>
     <meta name="description" content="nanoMMO's C++ client, built as WebAssembly. Make an account and play on the live server from your browser." />
     <link rel="icon" href="/favicon.svg" />
@@ -23,7 +23,7 @@
       * {
         box-sizing: border-box;
       }
-      /* The page fits the window and never scrolls, so Space (the jump) and the arrows don't move
+      /* The page fits the window without scrolling, so Space (the jump) and the arrows don't move
          it, while the game still gets the space in "correct horse". */
       html,
       body {
@@ -111,13 +111,32 @@
       #status[hidden] {
         display: none;
       }
+      /* For a screen reader alone. */
+      .spoken {
+        position: fixed;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
     </style>
   </head>
   <body>
-    <div class="game">
-        <canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
-        <div id="status">Loading…</div>
-    </div>
+    <h1 class="spoken">Play nanoMMO</h1>
+    <main class="game">
+        <canvas
+          id="canvas"
+          tabindex="0"
+          role="application"
+          aria-label="The game. Tab goes into its windows, and the settings can read them aloud."
+          oncontextmenu="event.preventDefault()"
+        ></canvas>
+        <div id="status" role="status">Loading…</div>
+    </main>
+    <!-- The client writes here what a screen reader should say. -->
+    <div id="focus" class="spoken" aria-live="assertive" aria-atomic="true"></div>
+    <div id="news" class="spoken" role="log" aria-label="News"></div>
     <div id="safe-area"></div>
     <input
       id="text-bar"
@@ -127,6 +146,7 @@
       autocorrect="off"
       spellcheck="false"
       enterkeyhint="done"
+      aria-label="Text"
     />
     <script>
       // The client logs in through the gateway in the page's address, and plays offline without one.
