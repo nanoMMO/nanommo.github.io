@@ -1,6 +1,7 @@
 /
 /about/
 /compared-ryzom-core/
+/compared-space-station-14/
 /content-as-code/
 /discord/
 /ep001-kickoff/

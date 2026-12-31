@@ -1,0 +1,514 @@
+<!DOCTYPE html><html lang="en-GB" data-astro-cid-hkbrpulz><head><script async src="https://www.googletagmanager.com/gtag/js?id=G-35TS0K7JQH"></script><script>window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', "G-35TS0K7JQH");</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ECS and netcode in Space Station 14 and nanoMMO | nanoMMO Devlog | nanoMMO</title><meta name="description" content="Space Station 14's code next to ours, from its entities and prediction to what a round keeps, and the constraints behind each choice."><link rel="canonical" href="https://nanommo.github.io/compared-space-station-14/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="nanoMMO" href="/rss.xml"><link rel="sitemap" href="/sitemap.xml"><meta name="theme-color" content="#0b0507"><meta property="og:site_name" content="nanoMMO"><meta property="og:type" content="video.episode"><meta property="og:title" content="ECS and netcode in Space Station 14 and nanoMMO | nanoMMO Devlog"><meta property="og:description" content="Space Station 14's code next to ours, from its entities and prediction to what a round keeps, and the constraints behind each choice."><meta property="og:url" content="https://nanommo.github.io/compared-space-station-14/"><meta property="og:locale" content="en_GB"><meta property="og:image" content="https://nanommo.github.io/thumbs/compared-space-station-14.66ee4c9834.jpg"><meta property="og:image:alt" content="ECS and netcode in Space Station 14 and nanoMMO | nanoMMO Devlog"><meta name="twitter:card" content="summary_large_image"><style>:root{--bg:#0b0507;--bg-rgb:11 5 7;--surface:#150608;--surface-2:#21070b;--line:#33090f;--shadow:#4c0b14;--text:#f3e9dc;--heading:#ffffff;--prose:#e4d7cc;--muted:#b49f98;--faint:#917773;--ember:#ff5a3c;--ember-2:#ffa04a;--on-ember:#150608;--code:#4FC1FF;--font-display:"Jersey 15", var(--font-ui);--font-ui:"Inter", -apple-system, 'Helvetica Neue', sans-serif;--font-mono:"JetBrains Mono", Menlo, monospace;--font-hand:"Caveat", 'Comic Sans MS', cursive}</style><style>/* The pages of the series in the look of the game's docs, which have the rest of the website
+   (docs/assets/stylesheets/theme.css in the game's repository, whose colors these are). Light or dark is the
+   reader's choice there (site/components/Brand.astro), and the bar is night in both. */
+@import url('https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Cinzel:wght@700&display=swap');
+
+:root {
+  color-scheme: light;
+  --bg: #f7f1e8;
+  --bg-rgb: 247 241 232;
+  --surface: #fcf8f2;
+  --surface-2: #efe4d5;
+  --line: #e4d7c5;
+  --edge: #d6c6b1;
+  --shadow: transparent;
+  --text: #3b2824;
+  --prose: #3b2824;
+  --heading: #1a0a0c;
+  --title: #4c0b14;
+  --muted: #6e5b52;
+  --faint: #7c685d;
+  --ember: #a3141f;
+  --ember-2: #94121f;
+  --on-ember: #fff3c4;
+  --code: #94121f;
+  --mark: rgb(148 18 31 / 0.11);
+  --snow: #a9b8cc;
+  --font-ui: 'Alegreya Sans', system-ui, sans-serif;
+  --font-title: 'Cinzel', Georgia, serif;
+  --font-display: var(--font-title);
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  /* The game's interface, the same in both. */
+  --night: #0b0507;
+  --crimson: #94121f;
+  --gold: #ffd34d;
+  --gold-light: #fff3c4;
+  --brass: #8a6226;
+  --flame: #ffa04a;
+  --button-bg: var(--crimson);
+  --button-fg: var(--gold-light);
+  --button-hover: #c41d29;
+  --button-shadow: #640e19;
+  --button-2-bg: var(--surface-2);
+  --button-2-fg: var(--heading);
+  --button-2-hover: var(--edge);
+  --button-2-shadow: transparent;
+  --max: 1368px;
+  --gutter: 24px;
+  --bar: 60px;
+}
+:root[data-scheme='dark'],
+.bar,
+.foot {
+  color-scheme: dark;
+  --bg: #0b0507;
+  --bg-rgb: 11 5 7;
+  --surface: #1e0e11;
+  --surface-2: #2a1418;
+  --line: #2b171a;
+  --edge: #3d2326;
+  --text: #d6c7ba;
+  --prose: #d6c7ba;
+  --heading: #f3e9dc;
+  --title: #ffd34d;
+  --muted: #b5a297;
+  --faint: #a08c81;
+  --ember: #ffb26b;
+  --ember-2: #ffa04a;
+  --on-ember: #0b0507;
+  --code: #ffa04a;
+  --mark: rgb(196 29 41 / 0.34);
+  --snow: #b9c4d6;
+}
+
+body {
+  padding-top: var(--bar);
+  font-size: 1.125rem;
+  background: var(--bg);
+}
+
+/* ─── The bar ─────────────────────────────────────────────────────────────── */
+
+.bar {
+  height: var(--bar);
+  border-bottom: 1px solid var(--brass);
+  background: var(--night);
+}
+/* It stays, as the docs' does. */
+.bar.away:not(:focus-within) {
+  transform: none;
+}
+html:has(.bar.away:not(:focus-within)) aside {
+  --top: calc(var(--bar) + 24px) !important;
+}
+.bar-inner {
+  max-width: none;
+  height: 100%;
+  padding-block: 0;
+  gap: 32px;
+  justify-content: flex-start;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-title);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: none;
+  color: var(--gold);
+}
+.brand:hover {
+  color: var(--gold);
+}
+.brand::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  background: url(/favicon.svg) center / contain no-repeat;
+}
+/* The name leads home. */
+.bar nav a[href='/'] {
+  display: none;
+}
+.bar nav a {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.bar nav a:hover {
+  color: var(--heading);
+}
+.search {
+  order: 2;
+  flex: 0 0 240px;
+  min-width: 0;
+  margin: 0;
+}
+.search input {
+  height: 40px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 15px;
+}
+.search input:hover {
+  border-color: var(--brass);
+}
+.search input:focus {
+  border-color: var(--flame);
+}
+.search-form .glass {
+  fill: var(--muted);
+}
+.search input::placeholder {
+  color: var(--muted);
+}
+.results {
+  left: auto;
+  right: 0;
+  width: 420px;
+  box-shadow: 0 18px 44px -18px rgb(0 0 0 / 0.75);
+}
+.scheme {
+  order: 3;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin-inline: -16px -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--heading);
+  cursor: pointer;
+}
+.scheme:hover {
+  background: var(--surface-2);
+}
+.scheme svg {
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:root[data-scheme='dark'] .scheme .to-dark,
+:root:not([data-scheme='dark']) .scheme .to-light {
+  display: none;
+}
+@media (min-width: 1220px) {
+  .bar nav {
+    flex: 1;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-self: stretch;
+    gap: clamp(12px, 1.6vw, 24px);
+  }
+  .bar nav a {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    margin-bottom: -1px;
+    border-block: 2px solid transparent;
+  }
+  .bar nav a[aria-current] {
+    border-bottom-color: var(--flame);
+    color: var(--heading);
+  }
+  .bar nav .icon-link:nth-last-child(2) {
+    margin-left: auto;
+  }
+}
+/* The links fold into the menu where the docs' do. */
+@media (max-width: 1219px) {
+  .bar-inner {
+    gap: 12px;
+  }
+  .search-open {
+    display: grid;
+    margin-left: auto;
+  }
+  .search {
+    display: none;
+    position: absolute;
+    inset: 0;
+    padding-inline: var(--gutter);
+    align-items: center;
+    background: var(--bg);
+  }
+  .search-form {
+    flex: 1;
+    gap: 4px;
+  }
+  .search-close {
+    display: grid;
+  }
+  .results {
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+  }
+  .scheme {
+    order: 1;
+    margin-inline: 0;
+  }
+  .menu {
+    order: 2;
+    display: grid;
+    margin: 0 -10px 0 0;
+  }
+  .bar nav {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    max-height: calc(100dvh - 100%);
+    overflow-y: auto;
+    padding: 4px var(--gutter) 12px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar.open nav {
+    display: flex;
+  }
+  .bar nav a {
+    padding-block: 11px;
+    font-size: 1.05rem;
+    color: var(--heading);
+  }
+  .bar nav a + a {
+    border-top: 1px solid var(--line);
+  }
+  .icon-label {
+    display: inline;
+  }
+}
+
+/* ─── Titles and text ─────────────────────────────────────────────────────── */
+
+.page-title {
+  padding-top: clamp(44px, 5vw, 64px);
+}
+.page-title h1 {
+  max-width: 24em;
+  margin: 0;
+  font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+  line-height: 1.15;
+}
+.page-title h1:only-child {
+  font-family: var(--font-title);
+  color: var(--title);
+}
+.page-title .kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+.page-title .about {
+  max-width: 46em;
+  margin: 14px 0 0;
+  font-size: 1.2rem;
+  line-height: 1.55;
+}
+.hero.field {
+  padding-block: clamp(44px, 5vw, 64px) 0;
+  border: 0;
+  background: none;
+}
+.section-title {
+  margin: 0 0 14px;
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+  color: var(--title);
+}
+.transcript h3 {
+  font-size: 1.25rem;
+}
+/* Links in text on a patch of ink. */
+.lede a,
+.description a,
+.step + .links a,
+main section > .muted a {
+  color: var(--ember);
+}
+
+/* ─── Episodes ────────────────────────────────────────────────────────────── */
+
+.topics-nav .topics a {
+  padding: 6px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+}
+.topics-nav .topics a:hover {
+  border-color: var(--ember);
+}
+.topics-nav .topics a[aria-current] {
+  border-color: var(--crimson);
+  background: var(--crimson);
+  color: var(--gold-light);
+}
+.order {
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  box-shadow: none;
+}
+.order button {
+  padding: 6px 14px;
+}
+/* A card is its picture and its words on the page, as on the home page. */
+.card {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.card:hover,
+.card:focus-within {
+  transform: none;
+}
+.card h3 {
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+.card:hover .link,
+.card .link:focus-visible {
+  color: var(--ember);
+}
+.card .body {
+  padding: 12px 0 8px;
+  gap: 6px;
+}
+.card .foot {
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.card .foot,
+.card .foot * {
+  color: var(--muted);
+}
+
+.player {
+  border: 0;
+  box-shadow: none;
+}
+.start .play {
+  color: var(--flame);
+  filter: none;
+}
+.start:hover .play,
+.start:focus-visible .play {
+  color: #ffba54;
+}
+.chapters {
+  border-left: 1px solid var(--edge);
+}
+.chapters a:hover {
+  background: var(--surface-2);
+  box-shadow: -1px 0 0 var(--ember);
+}
+.time {
+  color: var(--ember);
+}
+.pager a {
+  border-radius: 2px;
+}
+
+/* ─── The foot ────────────────────────────────────────────────────────────── */
+
+body > .foot {
+  border-top: 0;
+  background: var(--night);
+}
+.foot-h {
+  letter-spacing: 0.06em;
+  text-transform: none;
+  font-size: 0.95rem;
+}
+
+/* ─── Winter (site/components/winter.js) ──────────────────────────────────── */
+
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  color: var(--snow);
+  pointer-events: none;
+}
+.lights {
+  position: absolute;
+  inset: var(--bar) 0 auto;
+  z-index: 1;
+  height: 19px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lights svg {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+.wire {
+  fill: none;
+  stroke: #2f5a41;
+  stroke-width: 1.3;
+}
+.lit {
+  animation: twinkle 5.2s ease-in-out infinite alternate;
+}
+.lit:nth-child(3) {
+  animation-duration: 6.4s;
+  animation-delay: -2.1s;
+}
+.lit:nth-child(4) {
+  animation-duration: 4.6s;
+  animation-delay: -3.4s;
+}
+.lit:nth-child(5) {
+  animation-duration: 7.1s;
+  animation-delay: -1.3s;
+}
+@keyframes twinkle {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.12;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit {
+    animation: none;
+  }
+}
+@media print {
+  .snow,
+  .lights {
+    display: none;
+  }
+}
+</style><script>console.log(...["%cnanoMMO%c Hello! nanoMMO is open source, and you can contribute at\nhttps://github.com/nanoMMO/nanoMMO","padding: 2px 8px; border-radius: 4px; background: #0b0507; color: #ffd34d; font-weight: bold",""]);</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"ECS and netcode in Space Station 14 and nanoMMO | nanoMMO Devlog","description":"A video that's a bit different: instead of adding to nanoMMO, we read the code of Space Station 14, a remake of Space Station 13 in C#, next to ours. Its rounds start on a fresh station and end when the crew's shuttle leaves, where our world keeps going, and a lot of its code follows from that. We go through its entity component system and how a component's changes get to the clients, prediction that rewinds and replays the game, what each player is sent, content as YAML prototypes next to our protobuf text files, what a round keeps when it ends, a login borrowed from Minecraft, and the ideas I'd take from them. Not a review: each project made its choices for its own reasons. Space Station 14 and its engine, Robust Toolbox, are by the Space Wizards Federation and their contributors. The game's code is MIT, the engine's is MIT apart from code contributed before March 2019, which is GPLv3, and the art is mostly CC BY-SA 3.0; the screenshots here are from the gallery on spacestation14.com.","thumbnailUrl":["https://nanommo.github.io/thumbs/compared-space-station-14.66ee4c9834.jpg"],"uploadDate":"2026-11-25","duration":"PT0H16M54S","embedUrl":"https://www.youtube.com/embed/M239EOWxkuM","url":"https://www.youtube.com/watch?v=M239EOWxkuM","hasPart":[{"@type":"Clip","name":"Intro","startOffset":0,"endOffset":54,"url":"https://www.youtube.com/watch?v=M239EOWxkuM"},{"@type":"Clip","name":"Where Space Station 14 comes from","startOffset":54,"endOffset":204,"url":"https://www.youtube.com/watch?v=M239EOWxkuM&t=54s"},{"@type":"Clip","name":"Everything is an entity","startOffset":204,"endOffset":339,"url":"https://www.youtube.com/watch?v=M239EOWxkuM&t=204s"},{"@type":"Clip","name":"Sending what changed","startOffset":339,"endOffset":413,"url":"https://www.youtube.com/watch?v=M239EOWxkuM&t=339s"},{"@type":"Clip","name":"Predicting","startOffset":413,"endOffset":554,"url":"https://www.youtube.com/watch?v=M239EOWxkuM&t=413s"},{"@type":"Clip","name":"Who sees what","startOffset":554,"endOffset":644,"url":"https://www.youtube.com/watch?v=M239EOWxkuM&t=554s"},{"@type":"Clip","name":"Content as data","startOffset":644,"endOffset":720,"url":"https://www.youtube.com/watch?v=M239EOWxkuM&t=644s"},{"@type":"Clip","name":"Saving a character","startOffset":720,"endOffset":780,"url":"https://www.youtube.com/watch?v=M239EOWxkuM&t=720s"},{"@type":"Clip","name":"Logging in","startOffset":780,"endOffset":845,"url":"https://www.youtube.com/watch?v=M239EOWxkuM&t=780s"},{"@type":"Clip","name":"What I'd take from them","startOffset":845,"endOffset":905,"url":"https://www.youtube.com/watch?v=M239EOWxkuM&t=845s"},{"@type":"Clip","name":"Recap","startOffset":905,"endOffset":942,"url":"https://www.youtube.com/watch?v=M239EOWxkuM&t=905s"},{"@type":"Clip","name":"Playing it","startOffset":942,"endOffset":1014,"url":"https://www.youtube.com/watch?v=M239EOWxkuM&t=942s"}]}</script><meta property="video:release_date" content="2026-11-25"><meta property="video:duration" content="1014"><meta property="video:tag" content="space station 14"><meta property="video:tag" content="ss14"><meta property="video:tag" content="ss13"><meta property="video:tag" content="robust toolbox"><meta property="video:tag" content="ecs"><meta property="video:tag" content="entity component system"><meta property="video:tag" content="netcode"><meta property="video:tag" content="client side prediction"><meta property="video:tag" content="rollback"><meta property="video:tag" content="pvs"><meta property="video:tag" content="interest management"><meta property="video:tag" content="delta compression"><meta property="video:tag" content="prototypes"><meta property="video:tag" content="yaml"><meta property="video:tag" content="game server"><meta property="video:tag" content="open source game"><meta property="video:tag" content="c#"><meta property="video:tag" content="c++"><meta property="video:tag" content="mmorpg"><meta property="video:tag" content="mmo"><meta property="video:tag" content="gamedev"><meta property="video:tag" content="game development"><link rel="stylesheet" href="/_astro/Base.BjaMn3kM.css"><style>@layer aphrodite{.player[data-astro-cid-g2mknjow]{aspect-ratio:16/9;border:1px solid var(--line);box-shadow:8px 8px 0 var(--surface-2);background:#000;position:relative}.player[data-astro-cid-g2mknjow].away:after{content:"In the mini player";font:.85rem var(--font-mono);color:var(--faint);place-items:center;display:grid;position:absolute;inset:0}.screen[data-astro-cid-g2mknjow],.frame[data-astro-cid-g2mknjow]{width:100%;height:100%}.frame[data-astro-cid-g2mknjow]{overflow:hidden}.frame[data-astro-cid-g2mknjow] iframe,.start[data-astro-cid-g2mknjow],.start[data-astro-cid-g2mknjow] img[data-astro-cid-g2mknjow]{border:0;width:100%;height:100%;display:block}.start[data-astro-cid-g2mknjow]{cursor:pointer;background:0 0;padding:0;position:relative}.start[data-astro-cid-g2mknjow] img[data-astro-cid-g2mknjow]{object-fit:cover}.screen[data-astro-cid-g2mknjow].docked{z-index:9;position:fixed}.docked[data-astro-cid-g2mknjow] .frame[data-astro-cid-g2mknjow]{border:1px solid var(--line);box-shadow:6px 6px 0 var(--shadow);background:#000}.screen[data-astro-cid-g2mknjow].corner{right:16px;bottom:calc(16px + env(safe-area-inset-bottom));aspect-ratio:16/9;width:min(58vw,340px);height:auto}.close[data-astro-cid-g2mknjow]{border:1px solid var(--line);background:var(--surface-2);width:26px;height:26px;color:var(--muted);cursor:pointer;padding:0;display:none;position:absolute;top:-12px;right:-12px}.close[data-astro-cid-g2mknjow]:hover{color:var(--ember-2);border-color:var(--ember)}.close[data-astro-cid-g2mknjow] svg{fill:currentColor;width:12px;height:12px;margin:auto;display:block}.docked[data-astro-cid-g2mknjow] .close[data-astro-cid-g2mknjow]{display:block}.corner[data-astro-cid-g2mknjow] .close[data-astro-cid-g2mknjow]{right:-6px}.docked[data-astro-cid-g2mknjow] .start[data-astro-cid-g2mknjow] .play{width:55px;height:40px}.start[data-astro-cid-g2mknjow] .play{width:88px;height:64px;color:var(--ember);filter:drop-shadow(6px 6px 0 var(--shadow));transition:color .12s;position:absolute;top:50%;left:50%;translate:-50% -50%}.start[data-astro-cid-g2mknjow]:hover .play,.start[data-astro-cid-g2mknjow]:focus-visible .play{color:var(--ember-2)}.draft[data-astro-cid-g2mknjow]{text-align:center;background:var(--bg) var(--field) center / cover;place-items:center;padding:24px;display:grid}.draft[data-astro-cid-g2mknjow] p[data-astro-cid-g2mknjow]{background:rgb(var(--bg-rgb) / .8);gap:12px;margin:0;padding:20px 28px;display:grid}.draft[data-astro-cid-g2mknjow] .display[data-astro-cid-g2mknjow]{font-size:clamp(2rem,6vw,4rem)}.draft[data-astro-cid-g2mknjow] p[data-astro-cid-g2mknjow]>span[data-astro-cid-g2mknjow]:last-child{color:var(--muted);font-family:var(--font-mono);font-size:.85rem}}
+@layer aphrodite{.draft-banner[data-astro-cid-kpaidhwy]{z-index:3;padding:8px var(--gutter);background:var(--ember-2);color:var(--on-ember);font:600 .85rem var(--font-mono);text-align:center;margin:0;position:fixed;inset:auto 0 0}.muted[data-astro-cid-kpaidhwy]{color:var(--muted)}.layout[data-astro-cid-kpaidhwy]{grid-template-columns:minmax(0,1fr) 300px;align-items:start;gap:48px;margin-top:40px;display:grid}main[data-astro-cid-kpaidhwy]{min-width:0}main[data-astro-cid-kpaidhwy]>section[data-astro-cid-kpaidhwy]{margin-top:56px}.description[data-astro-cid-kpaidhwy]{margin:32px 0 0;font-size:1.05rem}.topics[data-astro-cid-kpaidhwy]{margin:16px 0 0}aside[data-astro-cid-kpaidhwy]{--top:calc(var(--bar-h,0px) + 24px);top:var(--top);max-height:calc(100vh - var(--top) - 24px);flex-direction:column;transition:top .2s,max-height .2s;display:flex;position:sticky}html:has(.bar.away:not(:focus-within)) aside[data-astro-cid-kpaidhwy]{--top:24px}@media (prefers-reduced-motion:reduce){aside[data-astro-cid-kpaidhwy]{transition:none}}.mini-slot[data-astro-cid-kpaidhwy]{aspect-ratio:16/9;flex-shrink:0;margin-bottom:32px;display:none}@media (width>=901px){html.mini-docked .mini-slot[data-astro-cid-kpaidhwy]{display:block}}.time[data-astro-cid-kpaidhwy]{font-family:var(--font-mono);color:var(--ember-2);font-variant-numeric:tabular-nums;font-size:.85rem;text-decoration:none}a[data-astro-cid-kpaidhwy].time:hover{text-decoration:underline}.chapters[data-astro-cid-kpaidhwy]{overscroll-behavior:contain;scrollbar-width:thin;border-left:3px solid var(--line);min-height:0;margin:0;padding:0;list-style:none;overflow-y:auto}.chapters[data-astro-cid-kpaidhwy] a[data-astro-cid-kpaidhwy]{color:var(--text);grid-template-columns:4.5em 1fr;gap:8px;padding:7px 12px;line-height:1.4;text-decoration:none;display:grid}.chapters[data-astro-cid-kpaidhwy] a[data-astro-cid-kpaidhwy]:hover{background:var(--surface);box-shadow:-3px 0 0 var(--ember)}.chapters[data-astro-cid-kpaidhwy] .time[data-astro-cid-kpaidhwy]{padding-top:1px}.steps[data-astro-cid-kpaidhwy]{border-top:1px solid var(--line);margin:20px 0 0;padding:0;list-style:none}.steps[data-astro-cid-kpaidhwy] li[data-astro-cid-kpaidhwy]{border-bottom:1px solid var(--line);grid-template-columns:4.5em minmax(0,1fr) auto;align-items:baseline;gap:6px 16px;padding:12px 0;display:grid}.step[data-astro-cid-kpaidhwy]{flex-wrap:wrap;align-items:baseline;gap:4px 14px;display:flex}.step[data-astro-cid-kpaidhwy] code[data-astro-cid-kpaidhwy]{color:var(--code)}.links[data-astro-cid-kpaidhwy]{gap:14px;font-size:.95rem;display:flex}.transcript[data-astro-cid-kpaidhwy] h3[data-astro-cid-kpaidhwy]{margin:36px 0 12px;font-size:1.15rem}.transcript[data-astro-cid-kpaidhwy] p[data-astro-cid-kpaidhwy]{color:var(--prose);margin:0 0 16px}.transcript[data-astro-cid-kpaidhwy] p[data-astro-cid-kpaidhwy] .time[data-astro-cid-kpaidhwy]{margin-right:6px}.pager[data-astro-cid-kpaidhwy]{grid-template-columns:1fr 1fr;gap:24px;margin-top:72px;display:grid}.pager[data-astro-cid-kpaidhwy] a[data-astro-cid-kpaidhwy]{background:var(--surface);border:1px solid var(--line);color:var(--text);gap:4px;padding:18px 20px;text-decoration:none;display:grid}.pager[data-astro-cid-kpaidhwy] a[data-astro-cid-kpaidhwy]:hover{border-color:var(--ember)}.next[data-astro-cid-kpaidhwy]{text-align:right}@media (width<=900px){.layout[data-astro-cid-kpaidhwy]{grid-template-columns:minmax(0,1fr);gap:40px}aside[data-astro-cid-kpaidhwy]{grid-row:2;max-height:none;position:static}main[data-astro-cid-kpaidhwy]{display:contents}main[data-astro-cid-kpaidhwy]>.player{grid-row:1}}@media (width<=600px){.steps[data-astro-cid-kpaidhwy] li[data-astro-cid-kpaidhwy]{grid-template-columns:4em minmax(0,1fr)}.links[data-astro-cid-kpaidhwy]{grid-column:2}.pager[data-astro-cid-kpaidhwy]{grid-template-columns:1fr}}}
+</style></head><body data-astro-cid-hkbrpulz><header class="bar" data-astro-cid-hkbrpulz><div class="wrap bar-inner" data-astro-cid-hkbrpulz><a class="brand" href="/" data-astro-cid-hkbrpulz>nanoMMO<script>
+  {
+    const root = document.documentElement;
+    const kept = JSON.parse(localStorage.getItem('/.__palette') ?? 'null')?.color?.scheme;
+    root.dataset.scheme = (kept ? kept === 'slate' : matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+</script><script type="module">(()=>{let e=new Date,t=(e.getMonth()+1)*100+e.getDate(),n=t>=1201||t<=229,r=t>=1201||t<=106,i=matchMedia(`(prefers-reduced-motion: reduce)`),a=()=>{let e=document.createElement(`canvas`);e.className=`snow`,e.setAttribute(`aria-hidden`,`true`),document.body.append(e);let t=e.getContext(`2d`),n=[],r=0,a=0,o=0,s=0,c=0,l=()=>{let i=Math.min(devicePixelRatio,1.5);r=innerWidth,a=innerHeight,e.width=r*i,e.height=a*i,t.setTransform(i,0,0,i,0,0);let o=Math.min(40,Math.round(r*a/36e3));n=Array.from({length:o},(e,t)=>{let n=(t/o)**2;return{x:Math.random()*r,y:Math.random()*a,radius:1+2*n,fall:14+26*n+6*Math.random(),sway:8+14*Math.random(),phase:Math.random()*7}})},u=e=>{s=setTimeout(()=>c=requestAnimationFrame(u),25);let i=Math.min(.1,(e-o)/1e3);o=e,t.clearRect(0,0,r,a);for(let e of n)e.y+=e.fall*i,e.y>a+5&&(e.y=-5,e.x=Math.random()*r),e.phase+=i*.6,t.globalAlpha=.2+.2*e.radius,t.beginPath(),t.arc(e.x+Math.sin(e.phase)*e.sway,e.y,e.radius,0,Math.PI*2),t.fill()},d=()=>{clearTimeout(s),cancelAnimationFrame(c),t.fillStyle=getComputedStyle(e).color,t.clearRect(0,0,r,a),!(i.matches||document.hidden)&&(o=performance.now(),u(o))};l(),d(),addEventListener(`resize`,()=>{innerWidth===r&&innerHeight<=a||(l(),d())}),document.addEventListener(`visibilitychange`,d),i.addEventListener(`change`,d),new MutationObserver(d).observe(document.documentElement,{attributeFilter:[`data-scheme`]})},o=[[`#e8323c`,`#94121f`],[`#ffd34d`,`#c98a12`],[`#58c26a`,`#1f6b45`],[`#6fb6ff`,`#2c5f9e`],[`#ff9a4a`,`#b3501a`]];n&&a(),r&&(()=>{let e=document.createElement(`div`);e.className=`lights`,e.setAttribute(`aria-hidden`,`true`),document.body.append(e);let t=()=>{let t=document.body.clientWidth,n=Math.max(2,Math.round(t/170)),r=t/n,i=Math.round(r/28),a=`M0 0`;for(let e=0;e<n;++e)a+=`Q${(e+.5)*r} 14 ${(e+1)*r} 0`;let s=Array.from({length:n*i},(e,t)=>{let n=(t%i+.5)/i,a=(Math.floor(t/i)+n)*r,s=28*n*(1-n),[c,l]=o[t%o.length];return{group:(t*7+Math.floor(t/5))%4,face:c,shade:l,at:`translate(${a.toFixed(1)} ${s.toFixed(1)})`}}),c=(e,n=``)=>`<svg class="${n}" width="${t}" height="19" viewBox="0 0 ${t} 19">${e}</svg>`,l=`M0 2.6C2.4 3.6 3 6 2.2 7.8C1.6 9.2 .7 10.2 0 10.9C-.7 10.2 -1.6 9.2 -2.2 7.8C-3 6 -2.4 3.6 0 2.6Z`,u=s.map(e=>`<path transform="${e.at}" d="${l}" fill="${e.shade}" stroke="#12070a" stroke-width=".8"/>`),d=Array.from({length:4},(e,t)=>c(s.filter(e=>e.group===t).map(e=>`<path transform="${e.at}" d="${l}" fill="${e.face}"/>`).join(``),`lit`));e.innerHTML=c(`<path class="wire" d="${a}"/>${u.join(``)}`)+d.join(``)};t();let n=document.body.clientWidth;addEventListener(`resize`,()=>{document.body.clientWidth!==n&&(n=document.body.clientWidth,t())})})()})();var e=document.documentElement,t=document.querySelector(`.bar-inner`);if(t){let n=document.createElement(`button`);n.type=`button`,n.className=`scheme`;let r=()=>{let t=e.dataset.scheme===`dark`?`light`:`dark`;n.title=`Switch to ${t}`,n.setAttribute(`aria-label`,n.title)};n.innerHTML=`<svg class="to-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg><svg class="to-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>`,n.addEventListener(`click`,()=>{let t=e.dataset.scheme!==`dark`;e.dataset.scheme=t?`dark`:`light`,localStorage.setItem(`/.__palette`,JSON.stringify({index:+!!t,color:{media:`(prefers-color-scheme: ${t?`dark`:`light`})`,scheme:t?`slate`:`default`,primary:`custom`,accent:`custom`}})),r()}),r(),t.append(n)}</script></a><div class="search" data-search data-astro-cid-hkbrpulz><form class="search-form" id="site-search" role="search" action="/" data-astro-cid-hkbrpulz><svg class="glass" viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges" data-astro-cid-hkbrpulz><path d="M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v3h-1zM6 2h1v3h-1zM1 5h1v1h-1zM5 5h1v1h-1zM2 6h3v1h-3zM6 6h1v1h-1zM7 7h1v1h-1z" data-astro-cid-hkbrpulz></path></svg><input type="search" name="q" placeholder="Search the site" aria-label="Search the site" autocomplete="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" data-astro-cid-hkbrpulz><button type="button" class="search-close" aria-label="Close the search" data-astro-cid-hkbrpulz><svg viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 1h1v1h-1zM2 2h1v1h-1zM3 3h2v2h-2zM5 2h1v1h-1zM6 1h1v1h-1zM2 5h1v1h-1zM1 6h1v1h-1zM5 5h1v1h-1zM6 6h1v1h-1z"></path></svg></button></form><ul class="results" id="search-results" role="listbox" aria-label="Episodes" hidden data-astro-cid-hkbrpulz></ul></div><button type="button" class="search-open" aria-label="Search" aria-expanded="false" aria-controls="site-search" data-astro-cid-hkbrpulz><svg class="glass" viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges" data-astro-cid-hkbrpulz><path d="M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v3h-1zM6 2h1v3h-1zM1 5h1v1h-1zM5 5h1v1h-1zM2 6h3v1h-3zM6 6h1v1h-1zM7 7h1v1h-1z" data-astro-cid-hkbrpulz></path></svg></button><button type="button" class="menu" aria-expanded="false" aria-controls="site-nav" aria-label="Menu" data-astro-cid-hkbrpulz><svg class="open-icon" viewBox="0 0 8 7" aria-hidden="true" shape-rendering="crispEdges" data-astro-cid-hkbrpulz><path d="M0 0h8v1h-8zM0 3h8v1h-8zM0 6h8v1h-8z" data-astro-cid-hkbrpulz></path></svg><svg viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 1h1v1h-1zM2 2h1v1h-1zM3 3h2v2h-2zM5 2h1v1h-1zM6 1h1v1h-1zM2 5h1v1h-1zM1 6h1v1h-1zM5 5h1v1h-1zM6 6h1v1h-1z"></path></svg></button><nav id="site-nav" aria-label="Site" data-astro-cid-hkbrpulz><a href="/" data-astro-cid-hkbrpulz>Home</a><a href="/getting-started/" data-astro-cid-hkbrpulz>Guide</a><a href="/content/" data-astro-cid-hkbrpulz>Content</a><a href="/client/" data-astro-cid-hkbrpulz>Client</a><a href="/servers/" data-astro-cid-hkbrpulz>Servers</a><a href="/ai/" data-astro-cid-hkbrpulz>AI</a><a href="/deployment/" data-astro-cid-hkbrpulz>Operations</a><a href="/checks/" data-astro-cid-hkbrpulz>Code</a><a href="/decisions/" data-astro-cid-hkbrpulz>Decisions</a><a href="/api/" data-astro-cid-hkbrpulz>API</a><a href="/episodes/" data-astro-cid-hkbrpulz>Episodes</a><a href="/about/" data-astro-cid-hkbrpulz>About</a><a href="/story/" data-astro-cid-hkbrpulz>Story</a><a class="icon-link" href="https://www.youtube.com/@adrian-m-nenu" aria-label="YouTube" title="YouTube" data-astro-cid-hkbrpulz><svg viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-hkbrpulz><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z" data-astro-cid-hkbrpulz></path></svg><span class="icon-label" data-astro-cid-hkbrpulz>YouTube</span></a><a class="icon-link" href="https://github.com/nanoMMO/nanoMMO" aria-label="Code" title="Code" data-astro-cid-hkbrpulz><svg viewBox="0 0 16 16" aria-hidden="true" data-astro-cid-hkbrpulz><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A8 8 0 0 1 0 8c0-4.42 3.58-8 8-8z" data-astro-cid-hkbrpulz></path></svg><span class="icon-label" data-astro-cid-hkbrpulz>Code</span></a></nav></div></header><header class="wrap page-title"><p class="kicker"><a href="/episodes/">Episodes</a><span>17 min</span><a href="https://www.youtube.com/watch?v=M239EOWxkuM">Watch on YouTube</a></p><h1>ECS and netcode in Space Station 14 and nanoMMO | nanoMMO Devlog</h1><p class="about">Space Station 14&#39;s code next to ours, from its entities and prediction to what a round keeps, and the constraints behind each choice.</p></header><div class="wrap layout" data-astro-cid-kpaidhwy><main data-astro-cid-kpaidhwy><div class="player" data-player="M239EOWxkuM" data-title="ECS and netcode in Space Station 14 and nanoMMO | nanoMMO Devlog" data-astro-cid-g2mknjow><div class="screen" data-astro-cid-g2mknjow><div class="frame" data-astro-cid-g2mknjow><button type="button" class="start" aria-label="Play ECS and netcode in Space Station 14 and nanoMMO | nanoMMO Devlog" data-astro-cid-g2mknjow><img src="/thumbs/compared-space-station-14.66ee4c9834.webp" class="astro-g2mknjow" alt="" width="1280" height="720" data-astro-cid-g2mknjow><svg class="play" viewBox="0 0 22 16" aria-hidden="true" shape-rendering="crispEdges"><rect width="22" height="16" fill="currentColor"></rect><path d="M8 4h2v8h-2zM10 5h2v6h-2zM12 6h2v4h-2zM14 7h2v2h-2z" fill="var(--on-ember)"></path></svg></button></div><button type="button" class="close" aria-label="Close the mini player" data-astro-cid-g2mknjow><svg viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 1h1v1h-1zM2 2h1v1h-1zM3 3h2v2h-2zM5 2h1v1h-1zM6 1h1v1h-1zM2 5h1v1h-1zM1 6h1v1h-1zM5 5h1v1h-1zM6 6h1v1h-1z"></path></svg></button></div></div><script type="module">var e=`https://www.youtube-nocookie.com`,t=document.querySelector(`[data-player]`),n=t?.querySelector(`.screen`),r=t?.querySelector(`.frame`);if(t&&n&&r){let i=document.querySelector(`[data-mini-slot]`),a=(t,n,r=[])=>t.contentWindow?.postMessage(JSON.stringify({event:`command`,func:n,args:r}),e),o=!0,s=!1,c=!1,l=``,u=()=>{if(!s)return;let e=i?.getClientRects().length?i.getBoundingClientRect():null,t=e?`${e.left},${e.top},${e.width},${e.height}`:`corner`;t!==l&&(l=t,n.classList.toggle(`corner`,!e),e?Object.assign(n.style,{left:`${e.left}px`,top:`${e.top}px`,width:`${e.width}px`,height:`${e.height}px`}):n.removeAttribute(`style`)),requestAnimationFrame(u)},d=e=>{s=e,l=``,document.documentElement.classList.toggle(`mini-docked`,e),t.classList.toggle(`away`,e),n.classList.toggle(`docked`,e),e?requestAnimationFrame(u):(n.classList.remove(`corner`),n.removeAttribute(`style`))},f=()=>{let e=!o&&!c;e!==s&&d(e)},p=n=>{let i=r.querySelector(`iframe`);if(i){a(i,`seekTo`,[n,!0]),a(i,`playVideo`);return}let o=document.createElement(`iframe`),s=new URLSearchParams({autoplay:`1`,enablejsapi:`1`,rel:`0`,start:String(Math.floor(n))});o.src=`${e}/embed/${t.dataset.player}?${s}`,o.title=t.dataset.title??``,o.allow=`autoplay; encrypted-media; picture-in-picture; fullscreen`,o.allowFullscreen=!0,r.replaceChildren(o)};t.dataset.follow!==`no`&&new IntersectionObserver(([e])=>{o=e.intersectionRatio>=.5||e.boundingClientRect.top>0,o&&(c=!1),f()},{threshold:[0,.5,1]}).observe(t),t.querySelector(`.start`)?.addEventListener(`click`,()=>p(0)),n.querySelector(`.close`)?.addEventListener(`click`,()=>{let e=r.querySelector(`iframe`);e&&a(e,`pauseVideo`),c=!0,f()}),document.addEventListener(`click`,e=>{let t=e.target.closest(`a[data-seek]`);!t||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.preventDefault(),c=!1,p(Number(t.dataset.seek)),f())})}</script><p class="description" data-astro-cid-kpaidhwy>A video that&#39;s a bit different: instead of adding to nanoMMO, we read the code of Space Station 14, a remake of Space Station 13 in C#, next to ours. Its rounds start on a fresh station and end when the crew&#39;s shuttle leaves, where our world keeps going, and a lot of its code follows from that. We go through its entity component system and how a component&#39;s changes get to the clients, prediction that rewinds and replays the game, what each player is sent, content as YAML prototypes next to our protobuf text files, what a round keeps when it ends, a login borrowed from Minecraft, and the ideas I&#39;d take from them. Not a review: each project made its choices for its own reasons. Space Station 14 and its engine, Robust Toolbox, are by the Space Wizards Federation and their contributors. The game&#39;s code is MIT, the engine&#39;s is MIT apart from code contributed before March 2019, which is GPLv3, and the art is mostly CC BY-SA 3.0; the screenshots here are from the gallery on spacestation14.com.</p><p class="topics muted" data-astro-cid-kpaidhwy>Topics: <a href="/episodes/?topic=networking" data-astro-cid-kpaidhwy>Networking</a></p><section aria-labelledby="transcript" data-astro-cid-kpaidhwy><div class="transcript" data-astro-cid-kpaidhwy><h2 class="section-title" id="transcript" data-astro-cid-kpaidhwy>Transcript</h2><h3 data-astro-cid-kpaidhwy>Intro</h3><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM" data-seek="0" data-astro-cid-kpaidhwy>0:00</a> In our game, a world keeps running for good, along with each player&#39;s progress. In Space Station 14, a round on a station ends when the crew&#39;s shuttle leaves, and the whole map is thrown away. Today we&#39;re going to read its code next to ours, and see how many of its choices come from those rounds.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=19s" data-seek="19" data-astro-cid-kpaidhwy>0:19</a> Hi, and welcome to another video that&#39;s a bit different, where we read an open source game&#39;s code next to ours. A disclaimer before we start, Space Station 14 isn&#39;t an MMO at all. I picked it because a game built around rounds had to answer many of the questions we&#39;ve been answering, and it often found other answers.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=37s" data-seek="37" data-astro-cid-kpaidhwy>0:37</a> You can find more about the project on the game&#39;s website, along with a link to its code on GitHub, where it&#39;s all open source. Each episode has a page of its own there, and Space Station 14 is open source as well, which lets us read the two side by side.</p><h3 data-astro-cid-kpaidhwy>Where Space Station 14 comes from</h3><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=54s" data-seek="54" data-astro-cid-kpaidhwy>0:54</a> Space Station 14 comes from the Space Wizards Federation and its contributors, with its code under the MIT licence and most of its art under Creative Commons. Their own description calls it a multiplayer game about paranoia and chaos on a space station, which made me smile. The project comes in two repositories, with their engine, Robust Toolbox, in one, and the game in this one. Their README says the game&#39;s content is a pack that the client and the server load on top, to keep people from forking the engine.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=84s" data-seek="84" data-astro-cid-kpaidhwy>1:24</a> The story starts with Space Station 13, a game from 2003 on a freeware engine called BYOND. Its code got out a few years later, and Goonstation became one of its earliest and busiest versions. Around 2011, a couple of Goonstation&#39;s developers started a remake of it, mostly behind closed doors. In January 2015, they released that code as open source, and the rest of the community picked it up and named it Space Station 14. Their history page says that almost all the remakes of SS13 fell to what they call The Curse. For this one, things slowly started turning around in May 2017. It also mentions people joking that the engine got rewritten too much, and I&#39;m in no position to judge, as our own client moved from Vulkan to raylib this year. By late 2021, their official servers had players round the clock. Today, an update goes out once a month, and the game is free, which they&#39;ve said won&#39;t change. This screenshot from their website shows part of a station from above, the way the game is played.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=147s" data-seek="147" data-astro-cid-kpaidhwy>2:27</a> Most of what we&#39;ll see today comes back to the round. A round starts on a fresh map of a station, with up to eighty players on one of their official servers, at thirty ticks a second. The game calls the emergency shuttle ninety minutes in, unless the crew calls it first, and the round ends shortly after the shuttle leaves. Everyone goes back to the lobby, and the next round loads a new map. Our world runs at twenty ticks a second and keeps going, and a player&#39;s progress has to outlive a crash or an update.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=176s" data-seek="176" data-astro-cid-kpaidhwy>2:56</a> Leaving out generated database code, their engine and game come to just over a million lines of C#, about seventeen times our sixty-three thousand lines of C++. Over eleven thousand entity prototypes describe the things in their game as data, from a crowbar to a space carp. Between them, they&#39;re built from about two thousand kinds of component. We have four monster kinds, thirteen items and nine NPCs, and a struct for each kind of thing does the job for us at the moment.</p><h3 data-astro-cid-kpaidhwy>Everything is an entity</h3><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=205s" data-seek="205" data-astro-cid-kpaidhwy>3:25</a> Let&#39;s start with how each game holds the things in its world, where theirs uses an entity component system, or ECS. Their docs page on it opens by saying the ECS gang has finally convinced you, which is a fun way to start. It then draws a family tree of game objects, and asks where a cyborg that draws power, like a coffee maker, would go in it. The answer is composition, where an entity is an id, its components hold its data, and systems hold the behaviour that runs over them.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=234s" data-seek="234" data-astro-cid-kpaidhwy>3:54</a> In our server, a player is one struct, with where they stand, their health and their bag, kept in a map of players by id. Monsters and NPCs have structs and maps of their own as well. Space Station 14 keeps whether a mob is alive, critical or dead in a small component, on an entity made of many others. The engine keeps components in a dictionary for each type, keyed by entity, which isn&#39;t far from our maps. The mob state component names the systems allowed to write it, and an analyser in their build turns a write from elsewhere into a compile error. Its fields are marked as data, which a prototype can set, and as networked, which sends them to the clients.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=274s" data-seek="274" data-astro-cid-kpaidhwy>4:34</a> When a monster&#39;s blow kills a player in our world, the hit function sets their motion to dead, starts the respawn timer and records a death. Nothing in that code marks the player as changed, and we&#39;ll see in a moment how the server notices. Over in Space Station 14, the state machine sets the new state between leaving the old one and entering the new. It raises an event that other systems subscribe to, and then marks the component dirty, which is what gets the change networked. With two thousand components written by many people, I think events are what let one system react to another without reaching into its code.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=311s" data-seek="311" data-astro-cid-kpaidhwy>5:11</a> Each tick, our world&#39;s step has the players act, then the monsters and the duels&#39; referee, in an order you can read from top to bottom. Robust Toolbox runs each system&#39;s update in an order it sorts from what the systems declare, that one updates before or after another. And in their release builds, a system that throws is logged, and the tick goes on with the next system. I think that fits a game where a crash ends the round for everyone, and nothing in it would have been saved anyway.</p><h3 data-astro-cid-kpaidhwy>Sending what changed</h3><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=340s" data-seek="340" data-astro-cid-kpaidhwy>5:40</a> Both games leave out of each update what a client already has, and they work out what that is in two ways. Each time their code calls Dirty, the engine stamps the current tick on the component and on its entity. An entity coming into a player&#39;s view goes with what changed since that player last had it. Otherwise, an entity that hasn&#39;t been modified since the tick the client last acknowledged is skipped, and the components that have are sent. The client needs those stamps too, to undo its predictions, as we&#39;ll see. Our code doesn&#39;t mark a player or a monster as changed, and our server hashes the bytes it sends for each of them instead. A piece whose hash hasn&#39;t moved since the world the client says it has goes as its id alone.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=384s" data-seek="384" data-astro-cid-kpaidhwy>6:24</a> Both games picked twenty here, which I didn&#39;t notice until I read theirs. We remember the last twenty worlds sent to each client, a second of them, and a client further behind gets everything whole. Space Station 14 keeps what it sent each player over the last twenty ticks, two thirds of a second at their rate. Leon Friedrich, who has the most commits in their game state code, left a note to make it a setting one day. It admits they couldn&#39;t be bothered to handle it changing mid-game, which made me laugh.</p><h3 data-astro-cid-kpaidhwy>Predicting</h3><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=414s" data-seek="414" data-astro-cid-kpaidhwy>6:54</a> Prediction is where their design goes the furthest from ours, and their guide to it is a good read. It says that during prediction, the client will repeatedly time travel. A state from the server is from a tick in the client&#39;s past. The client rewinds to it, applies it, and simulates the game again up to the present. It also warns that predicted code runs ten or more times on the client, and calls that perfectly normal, which I find very reassuring.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=441s" data-seek="441" data-astro-cid-kpaidhwy>7:21</a> In their code, the client works out a target tick, past the last server state by its buffer and its ping. For each tick up to it, the client replays that tick&#39;s inputs, then runs its systems&#39; updates again. Their shared code, which runs on both sides for this, is their largest project, at nearly two hundred and eighty thousand lines. Our client does a small version of this for walking. It drops the keys the server has applied, puts the player where the server has them, and walks them again through the rest. Both sides link one walking library, which keeps the replay accurate to the centimetre.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=476s" data-seek="476" data-astro-cid-kpaidhwy>7:56</a> Before that replay, each state from the server undoes the client&#39;s guesses. Entities the client spawned in prediction are deleted, and each component it changed since the last server state goes back to the server&#39;s version. At the top of the function, someone left a note saying this is terrible, and that they hate it. I know the feeling well from our own netcode episodes.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=499s" data-seek="499" data-astro-cid-kpaidhwy>8:19</a> For movement, both games predict the player&#39;s own body and leave everyone else to the server. In theirs, movement prediction is switched on for the entity the player controls, and the things it pulls. Our client walks its own player too, and leaves what the server steers to the server, such as a skill&#39;s stride. We tried predicting those as well, and backed out of it. Everyone else in both games moves as the server says, smoothed between ticks. Their sounds play the first time a tick is predicted, and stay quiet on the replays, which we&#39;d need too if we predict swings one day.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=533s" data-seek="533" data-astro-cid-kpaidhwy>8:53</a> And here&#39;s a number both teams picked on their own. Space Station 14&#39;s client smooths an entity between two ticks, unless it moved two metres or more in one, which it treats as a teleport. When the server corrects our client by less than two metres, the difference fades, most of it in a tenth of a second. A bigger one is a jump, say through a gate.</p><h3 data-astro-cid-kpaidhwy>Who sees what</h3><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=554s" data-seek="554" data-astro-cid-kpaidhwy>9:14</a> Next is who gets sent what, which their engine handles with a system called PVS. By default, a player gets the entities in a square twenty-five metres on a side around them. Entities that leave it are paused and detached on their client until they come back. Their guide has an animation of it, flying around a station with the view zoomed out.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=576s" data-seek="576" data-astro-cid-kpaidhwy>9:36</a> We sort players and monsters into cells of thirty-two metres at each tick. A player gets what&#39;s in the five by five block of cells around theirs. Robust Toolbox starts from each eye a player has, their own body first, and then the cameras they watch. It takes the chunks of sixteen by sixteen tiles around each eye, a tile being a metre. Stations and shuttles are grids that move, and each grid keeps its chunks in its own coordinates, which a flat island like ours doesn&#39;t need. Some components go to their owner alone, such as a changeling&#39;s identity, which keeps a hidden role off the other players&#39; clients.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=614s" data-seek="614" data-astro-cid-kpaidhwy>10:14</a> In a station, a room fills up with entities quickly, as the items in a bag and the organs in a body are entities too. By default, their server sends a client fifty new entities a tick at most, and two hundred coming back into view. The reason given is that spawning lots of them at once makes the client stutter. Leon Friedrich&#39;s note adds that the limit can go up once entity spawning isn&#39;t hot garbage. We have no budget like it, and a crowd of bots at a herald could be a spike on our client as well.</p><h3 data-astro-cid-kpaidhwy>Content as data</h3><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=644s" data-seek="644" data-astro-cid-kpaidhwy>10:44</a> Both games keep their content as data, in two quite different formats. A space carp in their game is a YAML prototype that inherits from six parents, then lists its components with their fields. It dies at forty damage, and its bite does blunt, slash and structural damage, with a sound. A component&#39;s fields map onto a C# class&#39;s fields, which lets contributors add a creature without writing code. Our skeleton is a block in a protobuf text file with a schema beside it, where the server reads its fight and the client its look.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=677s" data-seek="677" data-astro-cid-kpaidhwy>11:17</a> When we moved our content into files, our decision record turned YAML down, as our C++ wouldn&#39;t know its schema. A misspelt field would quietly fall back to its default. Our parser refuses a field the schema doesn&#39;t have, with its line, and the servers don&#39;t start with bad content. In Space Station 14, their C# classes are the schema. A linter starts a server and a client in one process, and checks each prototype against the classes on each side. A test then spawns each kind of entity on a map of its own, and runs four hundred and fifty ticks, fifteen seconds of game. I&#39;d like a test like that in ours, running each monster for a while, as reading the files tells us less.</p><h3 data-astro-cid-kpaidhwy>Saving a character</h3><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=721s" data-seek="721" data-astro-cid-kpaidhwy>12:01</a> Saving is where the round matters the most, and where the two games look least alike. After each tick, our world writes each player who changed into Redis, from where they stand to their quests and bag. Our saver then takes them from Redis to MySQL, in batches five seconds apart. The character their database keeps is a template, with a name, an age, a species and a look. It also holds the jobs you&#39;d like to play and the gear you&#39;d like to start with, and it&#39;s saved when you edit it in the lobby. Where you stand and what you carry live on entities in the round.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=754s" data-seek="754" data-astro-cid-kpaidhwy>12:34</a> When a round ends, the server sends everyone back to the lobby, deletes all the entities in the world, and the next round loads a new map. The world doesn&#39;t carry over, which leaves nothing to dupe between rounds and no world state to migrate. Updates wait for a round to end as well, which their code calls a great time to restart. Our world keeps going, which is why we built hand-overs that move players to a new instance mid-game, and saves that survive a crash.</p><h3 data-astro-cid-kpaidhwy>Logging in</h3><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=780s" data-seek="780" data-astro-cid-kpaidhwy>13:00</a> Logging in is where we agree again, as both games end it with a proof that works once. Pieter-Jan Briers wrote up their handshake in 2020, in a file beside the code. In small print under the steps, it says this is literally taken from Minecraft&#39;s authentication protocol. Further down, it says I think that was everything, and then remembers one more detail, which is how I write docs too.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=805s" data-seek="805" data-astro-cid-kpaidhwy>13:25</a> To join a server in Space Station 14, the launcher signs in to a central auth server, and the client registers a hash there as it connects. The game server opens a sealed reply and checks the random token it sent, then asks the auth server whether that hash joined. The auth server keeps each hash for twenty seconds, and deletes it once it&#39;s been asked. Community servers are run by people the players don&#39;t know, and none of them sees a password, which is the problem Minecraft had too. Ours is smaller, with servers we run, and our login server puts a random token in Redis after checking the password. The world reads and deletes it in one go, within thirty seconds.</p><h3 data-astro-cid-kpaidhwy>What I&#39;d take from them</h3><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=845s" data-seek="845" data-astro-cid-kpaidhwy>14:05</a> To finish, here are some of their ideas I&#39;d like to try in our game, starting with replays. Their recorder is a viewer of its own, without a player behind it, that sees the whole map, and acknowledges each tick as it goes. Each state it records is then a delta from the one before. I think it&#39;s a lovely trick, as the code that sends players their updates records a whole round almost for free.</p><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=869s" data-seek="869" data-astro-cid-kpaidhwy>14:29</a> Replays would be my first pick, with a recorder that gets its own updates, like a client that sees the whole land. Then a test that spawns each of our monsters and items in a world, and runs it for a while. A budget for what comes into view would help the day a crowd gathers at a herald. And in their tools builds, saving a prototype file reloads it in the running game, where a change to our content means restarting the world. It&#39;s also nice to see how much we agree on, from the one-time proof at login to content as data. We even picked twenty ticks of history and two metres for a jump.</p><h3 data-astro-cid-kpaidhwy>Recap</h3><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=906s" data-seek="906" data-astro-cid-kpaidhwy>15:06</a> Space Station 14 throws its world away at the end of each round, and I think a lot of its code follows from that. Their effort went into composition, for thousands of kinds of thing, and into predicting as much of the game as they can. Without it, each click on the station would wait a round trip for the server. Our world keeps each player for good, and much of our effort went into saving them, and into handing them over during updates. This last screenshot from their website is the singularity, one of the engines that can power a station. Its description says that if it&#39;s moving towards you, run.</p><h3 data-astro-cid-kpaidhwy>Playing it</h3><p data-astro-cid-kpaidhwy><a class="time" href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=994s" data-seek="994" data-astro-cid-kpaidhwy>16:34</a> Have you played Space Station 14, or a round of SS13 back in the day? And would rounds of some kind fit our game, say for the battles on Campus Martius? Tell me in the comments, and subscribe if you&#39;d like to follow along. I hope you find this useful, and thanks for watching.</p></div></section></main><aside aria-labelledby="chapters" data-astro-cid-kpaidhwy><div class="mini-slot" data-mini-slot data-astro-cid-kpaidhwy></div><h2 class="section-title" id="chapters" data-astro-cid-kpaidhwy>Chapters</h2><ol class="chapters" data-astro-cid-kpaidhwy><li data-astro-cid-kpaidhwy><a href="https://www.youtube.com/watch?v=M239EOWxkuM" data-seek="0" class="astro-kpaidhwy" data-astro-cid-kpaidhwy><span class="time" data-astro-cid-kpaidhwy>0:00</span><span data-astro-cid-kpaidhwy>Intro</span></a></li><li data-astro-cid-kpaidhwy><a href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=54s" data-seek="54" class="astro-kpaidhwy" data-astro-cid-kpaidhwy><span class="time" data-astro-cid-kpaidhwy>0:54</span><span data-astro-cid-kpaidhwy>Where Space Station 14 comes from</span></a></li><li data-astro-cid-kpaidhwy><a href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=204s" data-seek="204" class="astro-kpaidhwy" data-astro-cid-kpaidhwy><span class="time" data-astro-cid-kpaidhwy>3:24</span><span data-astro-cid-kpaidhwy>Everything is an entity</span></a></li><li data-astro-cid-kpaidhwy><a href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=339s" data-seek="339" class="astro-kpaidhwy" data-astro-cid-kpaidhwy><span class="time" data-astro-cid-kpaidhwy>5:39</span><span data-astro-cid-kpaidhwy>Sending what changed</span></a></li><li data-astro-cid-kpaidhwy><a href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=413s" data-seek="413" class="astro-kpaidhwy" data-astro-cid-kpaidhwy><span class="time" data-astro-cid-kpaidhwy>6:53</span><span data-astro-cid-kpaidhwy>Predicting</span></a></li><li data-astro-cid-kpaidhwy><a href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=554s" data-seek="554" class="astro-kpaidhwy" data-astro-cid-kpaidhwy><span class="time" data-astro-cid-kpaidhwy>9:14</span><span data-astro-cid-kpaidhwy>Who sees what</span></a></li><li data-astro-cid-kpaidhwy><a href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=644s" data-seek="644" class="astro-kpaidhwy" data-astro-cid-kpaidhwy><span class="time" data-astro-cid-kpaidhwy>10:44</span><span data-astro-cid-kpaidhwy>Content as data</span></a></li><li data-astro-cid-kpaidhwy><a href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=720s" data-seek="720" class="astro-kpaidhwy" data-astro-cid-kpaidhwy><span class="time" data-astro-cid-kpaidhwy>12:00</span><span data-astro-cid-kpaidhwy>Saving a character</span></a></li><li data-astro-cid-kpaidhwy><a href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=780s" data-seek="780" class="astro-kpaidhwy" data-astro-cid-kpaidhwy><span class="time" data-astro-cid-kpaidhwy>13:00</span><span data-astro-cid-kpaidhwy>Logging in</span></a></li><li data-astro-cid-kpaidhwy><a href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=845s" data-seek="845" class="astro-kpaidhwy" data-astro-cid-kpaidhwy><span class="time" data-astro-cid-kpaidhwy>14:05</span><span data-astro-cid-kpaidhwy>What I&#39;d take from them</span></a></li><li data-astro-cid-kpaidhwy><a href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=905s" data-seek="905" class="astro-kpaidhwy" data-astro-cid-kpaidhwy><span class="time" data-astro-cid-kpaidhwy>15:05</span><span data-astro-cid-kpaidhwy>Recap</span></a></li><li data-astro-cid-kpaidhwy><a href="https://www.youtube.com/watch?v=M239EOWxkuM&amp;t=942s" data-seek="942" class="astro-kpaidhwy" data-astro-cid-kpaidhwy><span class="time" data-astro-cid-kpaidhwy>15:42</span><span data-astro-cid-kpaidhwy>Playing it</span></a></li></ol></aside></div><nav class="wrap pager" aria-label="Episodes" data-astro-cid-kpaidhwy><a class="prev" href="/compared-ryzom-core/" data-astro-cid-kpaidhwy><span class="muted" data-astro-cid-kpaidhwy>← Previous</span><span data-astro-cid-kpaidhwy>MMO server architecture in Ryzom Core and nanoMMO | nanoMMO Devlog</span></a><a class="next" href="/content-as-code/" data-astro-cid-kpaidhwy><span class="muted" data-astro-cid-kpaidhwy>Next →</span><span data-astro-cid-kpaidhwy>Items, monsters and animations written as code in a C++ MMO | nanoMMO Devlog</span></a></nav><script type="module" src="/_astro/Base.astro_astro_type_script_index_0_lang.DA3anq55.js"></script><footer class="foot" data-astro-cid-hkbrpulz><div class="wrap foot-cols" data-astro-cid-hkbrpulz><div class="foot-about" data-astro-cid-hkbrpulz><a class="brand" href="/" data-astro-cid-hkbrpulz>nanoMMO<script>
+  {
+    const root = document.documentElement;
+    const kept = JSON.parse(localStorage.getItem('/.__palette') ?? 'null')?.color?.scheme;
+    root.dataset.scheme = (kept ? kept === 'slate' : matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+</script></a><p data-astro-cid-hkbrpulz>A devlog of an MMO being built from scratch in C++, with the engineering and the hard parts out in the open.</p><a class="button subscribe" href="https://www.youtube.com/@adrian-m-nenu?sub_confirmation=1" data-astro-cid-hkbrpulz><svg viewBox="0 0 8 6" aria-hidden="true" shape-rendering="crispEdges" data-astro-cid-hkbrpulz><path d="M1 0h6v1h1v4h-1v1h-6v-1h-1v-4h1zM3 1.5v3l2.5-1.5z" fill-rule="evenodd" data-astro-cid-hkbrpulz></path></svg>Subscribe on YouTube</a></div><nav aria-labelledby="foot-explore" data-astro-cid-hkbrpulz><p class="foot-h" id="foot-explore" data-astro-cid-hkbrpulz>Explore</p><ul data-astro-cid-hkbrpulz><li data-astro-cid-hkbrpulz><a href="/" data-astro-cid-hkbrpulz>Home</a></li><li data-astro-cid-hkbrpulz><a href="/episodes/" data-astro-cid-hkbrpulz>Episodes</a></li><li data-astro-cid-hkbrpulz><a href="/rss.xml" data-astro-cid-hkbrpulz>RSS feed</a></li></ul></nav><nav aria-labelledby="foot-links" data-astro-cid-hkbrpulz><p class="foot-h" id="foot-links" data-astro-cid-hkbrpulz>Resources</p><ul data-astro-cid-hkbrpulz><li data-astro-cid-hkbrpulz><a href="https://www.youtube.com/@adrian-m-nenu" data-astro-cid-hkbrpulz>YouTube</a></li><li data-astro-cid-hkbrpulz><a href="https://github.com/nanoMMO/nanoMMO" data-astro-cid-hkbrpulz>The game on GitHub</a></li><li data-astro-cid-hkbrpulz><a href="/getting-started/" data-astro-cid-hkbrpulz>Get started</a></li><li data-astro-cid-hkbrpulz><a href="/decisions/" data-astro-cid-hkbrpulz>Decision records</a></li><li data-astro-cid-hkbrpulz><a href="/about/" data-astro-cid-hkbrpulz>About</a></li><li data-astro-cid-hkbrpulz><a href="/story/" data-astro-cid-hkbrpulz>Story</a></li><li data-astro-cid-hkbrpulz><a href="https://discord.gg/VN4FYCXth5" data-astro-cid-hkbrpulz>Discord</a></li><li data-astro-cid-hkbrpulz><a href="https://www.reddit.com/r/nanoMMO/" data-astro-cid-hkbrpulz>Reddit</a></li></ul></nav><nav aria-labelledby="foot-series" data-astro-cid-hkbrpulz><p class="foot-h" id="foot-series" data-astro-cid-hkbrpulz>Series</p><ul data-astro-cid-hkbrpulz><li data-astro-cid-hkbrpulz><a href="/" aria-current="page" class="here" data-astro-cid-hkbrpulz>nanoMMO</a></li><li data-astro-cid-hkbrpulz><a href="https://mvgpt.nenuadrian.com" data-astro-cid-hkbrpulz>mvGPT</a></li><li data-astro-cid-hkbrpulz><a href="https://smollergraph.github.io" data-astro-cid-hkbrpulz>smollerGraph</a></li></ul></nav></div></footer></body></html>
