@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 574 402" width="574" height="402" font-family="sans-serif" fill="#ECE0C6">
+<title>Candlemere</title>
+<rect width="574" height="402" rx="8" fill="#16110E"/>
+<text x="20" y="36" font-size="18" font-weight="bold">Candlemere</text>
+<text x="20" y="81" font-size="14">Ground</text>
+<rect x="170" y="54" width="88" height="44" rx="3" fill="#8E8A7C" stroke="#4E4036"/>
+<text x="170" y="112" font-size="11">Sand</text>
+<text x="170" y="125" font-size="10" fill="#96806A" font-family="monospace">#8E8A7C</text>
+<rect x="266" y="54" width="88" height="44" rx="3" fill="#64803F" stroke="#4E4036"/>
+<text x="266" y="112" font-size="11">Grass</text>
+<text x="266" y="125" font-size="10" fill="#96806A" font-family="monospace">#64803F</text>
+<rect x="362" y="54" width="88" height="44" rx="3" fill="#6E6C70" stroke="#4E4036"/>
+<text x="362" y="112" font-size="11">Rock</text>
+<text x="362" y="125" font-size="10" fill="#96806A" font-family="monospace">#6E6C70</text>
+<rect x="458" y="54" width="88" height="44" rx="3" fill="#E8ECF2" stroke="#4E4036"/>
+<text x="458" y="112" font-size="11">Peaks</text>
+<text x="458" y="125" font-size="10" fill="#96806A" font-family="monospace">#E8ECF2</text>
+<text x="20" y="163" font-size="14">Sky, day</text>
+<rect x="170" y="136" width="88" height="44" rx="3" fill="#264063" stroke="#4E4036"/>
+<text x="170" y="194" font-size="11">Zenith</text>
+<text x="170" y="207" font-size="10" fill="#96806A" font-family="monospace">#264063</text>
+<rect x="266" y="136" width="88" height="44" rx="3" fill="#788A9C" stroke="#4E4036"/>
+<text x="266" y="194" font-size="11">Horizon</text>
+<text x="266" y="207" font-size="10" fill="#96806A" font-family="monospace">#788A9C</text>
+<rect x="362" y="136" width="88" height="44" rx="3" fill="#B8A380" stroke="#4E4036"/>
+<text x="362" y="194" font-size="11">Sunlight</text>
+<text x="362" y="207" font-size="10" fill="#96806A" font-family="monospace">#B8A380</text>
+<rect x="458" y="136" width="88" height="44" rx="3" fill="#4F5769" stroke="#4E4036"/>
+<text x="458" y="194" font-size="11">Ambient</text>
+<text x="458" y="207" font-size="10" fill="#96806A" font-family="monospace">#4F5769</text>
+<text x="20" y="245" font-size="14">Sky, dusk</text>
+<rect x="170" y="218" width="88" height="44" rx="3" fill="#3D3880" stroke="#4E4036"/>
+<text x="170" y="276" font-size="11">Zenith</text>
+<text x="170" y="289" font-size="10" fill="#96806A" font-family="monospace">#3D3880</text>
+<rect x="266" y="218" width="88" height="44" rx="3" fill="#E6946E" stroke="#4E4036"/>
+<text x="266" y="276" font-size="11">Horizon</text>
+<text x="266" y="289" font-size="10" fill="#96806A" font-family="monospace">#E6946E</text>
+<rect x="362" y="218" width="88" height="44" rx="3" fill="#FABD80" stroke="#4E4036"/>
+<text x="362" y="276" font-size="11">Sunlight</text>
+<text x="362" y="289" font-size="10" fill="#96806A" font-family="monospace">#FABD80</text>
+<rect x="458" y="218" width="88" height="44" rx="3" fill="#595985" stroke="#4E4036"/>
+<text x="458" y="276" font-size="11">Ambient</text>
+<text x="458" y="289" font-size="10" fill="#96806A" font-family="monospace">#595985</text>
+<text x="20" y="327" font-size="14">Sky, night</text>
+<rect x="170" y="300" width="88" height="44" rx="3" fill="#03050E" stroke="#4E4036"/>
+<text x="170" y="358" font-size="11">Zenith</text>
+<text x="170" y="371" font-size="10" fill="#96806A" font-family="monospace">#03050E</text>
+<rect x="266" y="300" width="88" height="44" rx="3" fill="#172440" stroke="#4E4036"/>
+<text x="266" y="358" font-size="11">Horizon</text>
+<text x="266" y="371" font-size="10" fill="#96806A" font-family="monospace">#172440</text>
+<rect x="362" y="300" width="88" height="44" rx="3" fill="#3D4C87" stroke="#4E4036"/>
+<text x="362" y="358" font-size="11">Sunlight</text>
+<text x="362" y="371" font-size="10" fill="#96806A" font-family="monospace">#3D4C87</text>
+<rect x="458" y="300" width="88" height="44" rx="3" fill="#2B3459" stroke="#4E4036"/>
+<text x="458" y="358" font-size="11">Ambient</text>
+<text x="458" y="371" font-size="10" fill="#96806A" font-family="monospace">#2B3459</text>
+</svg>

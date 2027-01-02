@@ -1,0 +1,8178 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="An MMO built from scratch in C++, with the servers, the client and the engineering around them">
+      
+      
+      
+        <link rel="canonical" href="https://nanommo.github.io/monitoring/">
+      
+      
+        <link rel="prev" href="../deployment/">
+      
+      
+        <link rel="next" href="../performance/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+  
+  <title>Monitoring | nanoMMO</title>
+
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/theme.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+    <meta property="og:site_name" content="nanoMMO">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Monitoring">
+    <meta property="og:description" content="An MMO built from scratch in C++, with the servers, the client and the engineering around them">
+    <meta property="og:url" content="https://nanommo.github.io/monitoring/">
+    <meta property="og:image" content="https://nanommo.github.io/assets/share.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+  
+  <link rel="alternate" type="application/rss+xml" title="nanoMMO" href="https://nanommo.github.io/rss.xml">
+  <link rel="preload" href="../assets/fonts/AlegreyaSans-Medium.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="../assets/fonts/Cinzel-Bold.ttf" as="font" type="font/ttf" crossorigin>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#monitoring-logs-traces-and-analytics" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+<header class="md-header" data-md-component="header">
+  <div class="md-header__inner">
+    <label class="md-header__button md-icon docs-menu" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <a class="docs-brand" href=".." data-md-component="logo">
+      <img src="../assets/logo.svg" alt="" width="22" height="22">
+      <span translate="no">nanoMMO</span>
+    </a>
+    <nav class="docs-sections" aria-label="Sections" data-md-component="tabs">
+      
+        <a href="../getting-started/">Guide</a>
+      
+        <a href="../content/">Content</a>
+      
+        <a href="../client/">Client</a>
+      
+        <a href="../servers/">Servers</a>
+      
+        <a href="../ai/">AI</a>
+      
+        <a href="../deployment/" aria-current="true">Operations</a>
+      
+        <a href="../checks/">Code</a>
+      
+        <a href="../decisions/">Decisions</a>
+      
+        <a href="../api/">API</a>
+      
+      <a class="docs-elsewhere" href="https://nanommo.github.io/episodes/">Episodes</a>
+      
+        <a class="docs-elsewhere" href="../about/">About</a>
+      
+        <a class="docs-elsewhere" href="../story/">Story</a>
+      
+        <a class="docs-elsewhere" href="../book/">Book</a>
+      
+    </nav>
+    <div class="docs-tools"><a class="docs-repo" href="https://github.com/nanoMMO/nanoMMO" title="nanoMMO on GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+        <span>GitHub</span>
+      </a>
+      <label class="md-header__button md-icon docs-search-button" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+      </label>
+    
+  
+</form>
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    </div>
+  </div>
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    nanoMMO
+  </label>
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../story/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Story
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../book/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Book
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../island/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The island
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../worlds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worlds and lands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_5" id="__nav_5_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gameplay
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Gameplay
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gameplay/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../movement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Movement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../monsters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monsters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../npcs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NPCs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../combat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Combat rolls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../items/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Items
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pets-and-mounts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pets and mounts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crafting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Crafting, harvesting and fishing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../friends/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Friends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../parties/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parties
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guilds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guilds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../duels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Duels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Factions and Campus Martius
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../game-masters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Game masters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Content
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Content
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../content/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The content folder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../world/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The world file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../castles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Castles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dungeons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dungeons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../characters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Figures and the rig
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Client
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../frame/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A frame of the client
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The interface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../accessibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accessibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sound/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sound
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cinematics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cinematics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cinema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cinema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../translations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Translations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_9" id="__nav_7_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Graphics
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Graphics
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../graphics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../figures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Figures and moves
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../buildings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Buildings and streets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scenery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grass, plants and islands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sky/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sky and weather
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../art-styles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Art style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../shaders/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shaders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_10" id="__nav_7_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Where it runs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Where it runs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    In a browser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../phones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../headless/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a window
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Servers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../networking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Networking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../accounts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accounts, logins and TLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../anti-cheat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anti-cheat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../saving/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saving and migrations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../website/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    AI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai/storyteller/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The storyteller
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai/reinforcement-learning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reinforcement learning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai/models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trained models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai/spiders/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spiders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents in the world
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monitoring
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monitoring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#monitoring-and-load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitoring and load
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Monitoring and load">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-the-panels-compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the panels compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-queues-in-redis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The queues in Redis
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alerts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alerts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tracing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tracing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tracing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#whats-traced" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's traced
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-a-trace-goes-from-one-process-to-another" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a trace goes from one process to another
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sampling
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-traces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading traces
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-the-traces-showed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the traces showed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#analytics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Analytics
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarking and profiling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../measurements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measurements behind decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reliability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reliability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_10_7" id="__nav_10_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Postmortems
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Postmortems
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../postmortems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../postmortems/2026-11-18-a-redis-pause-dropped-everyone-in-ember/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Redis pause on 2026-11-18 dropped everyone in Ember, and the tick SLO said one tick was missed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Code
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Style and checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Patterns in the code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../algorithms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Algorithms in the code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Debugging with gdb
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versions and dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_12_2" id="__nav_12_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Language, build and releases
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_12_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Language, build and releases
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0001-cpp-for-the-servers-and-the-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. C++20 for the servers and the client
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0004-build-test-and-check-in-docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Build, test and check in Docker, on every push
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0005-the-history-is-the-curriculum/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. The repository's history is the curriculum
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0020-one-version-for-the-whole-game/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    20. One version for the whole game, and the login server's rule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0026-cpp23-for-the-servers-and-the-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    26. C++23 for the servers and the client, with each build named in a preset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0056-debug-with-gdb-in-linux-containers-on-a-debug-build-of-its-own/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    56. Debug with gdb in Linux containers, on a separate debug build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0062-a-version-tag-builds-the-release-on-github-actions-with-the-servers-as-images-for-amd64-and-arm64/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    62. A version tag builds the release on GitHub Actions, with the servers as images for amd64 and arm64
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0065-the-api-reference-is-made-from-the-headers-into-the-docs-site-by-a-generator-of-our-own/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    65. The API reference is made from the headers into the docs site, by a custom generator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_12_3" id="__nav_12_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The servers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_12_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The servers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0002-an-authoritative-server-at-a-fixed-tick/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. An authoritative server, at a fixed tick
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0008-one-thread-for-the-world/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. One thread for the world, on Asio's event loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0017-send-each-player-what-is-near-them/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    17. Send each player what's near them, by cells
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0018-find-the-worlds-through-consul/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    18. Find the worlds through Consul
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0031-a-character-is-leased-to-one-instance-at-a-time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    31. A character is leased to one instance at a time
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0037-the-server-owns-the-sky/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    37. The server owns the sky
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0051-monsters-think-once-a-second-far-from-every-player-and-look-for-players-in-the-cells-round-them/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    51. Monsters think once a second far from every player, and look for players in the cells round them
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0053-campus-martiuss-standards-bosses-are-entt-entities-with-the-monsters-ids/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    53. Campus Martius's standards' bosses are EnTT entities, with the monsters' ids
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_12_4" id="__nav_12_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Networking
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_12_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Networking
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0003-protobuf-as-the-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Protobuf as the contract between the client and the servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0012-tcp-for-inputs-udp-for-worlds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. TCP for inputs and messages, UDP for the worlds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0022-numbered-inputs-and-client-side-prediction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22. Numbered inputs, and client-side prediction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0023-draw-everyone-else-in-the-past/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    23. Draw everyone else 100 milliseconds in the past
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0024-leave-out-what-has-not-changed/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    24. Leave out of each world what hasn't changed, by the pieces' hashes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0032-the-browser-reaches-the-servers-through-a-gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    32. A browser reaches the servers through a WebSocket gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0046-the-servers-send-their-sentences-as-their-english-and-args-for-the-client-to-translate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    46. The servers send their sentences as their English and args, which the client translates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0052-each-clients-world-takes-its-nearest-first-under-a-budget-of-bytes-a-tick/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    52. Each client's world takes the nearest first, under a budget of bytes a tick
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0066-a-units-place-goes-apart-and-a-world-is-its-changes-alone/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    66. A unit's place goes apart from the rest of it, and a world is the changes alone
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0067-a-place-has-a-storey-and-a-step-finds-the-floor-it-lands-on/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    67. A place has a storey, and a step finds the floor it lands on
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0069-loot-lies-on-the-ground-in-the-worlds-memory-and-goes-to-clients-over-tls-when-it-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    69. Loot lies on the ground in the world's memory, and goes to clients over TLS when it changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0070-a-structure-brings-its-own-floors-and-a-land-holds-several/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    70. A structure brings floors with it, and a land holds several
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0073-the-instances-of-a-world-share-their-chat-through-a-redis-stream/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    73. The instances of a world share their chat through a Redis stream
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_12_5" id="__nav_12_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saving
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_12_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Saving
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0010-mysql-as-the-source-of-truth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. MySQL as the source of truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0013-save-players-through-redis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Save the players through Redis, and a saver that takes them to MySQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0015-migrations-with-flyway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. Change the tables with Flyway's migrations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0021-guilds-in-mysql-transactions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    21. Guild changes as MySQL transactions, and invitations in Redis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0027-gold-in-the-bag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    27. Gold in the bag's message, with the same revision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0028-a-trade-is-checked-against-the-bags-and-saved-as-one/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    28. A trade is checked against the bags, and saved as one
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0071-mysql-and-the-logins-on-a-thread-beside-the-tick/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    71. MySQL and the logins run on a thread beside the tick
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0074-gold-for-a-guilds-bank-travels-in-the-bag-until-mysql-has-it/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    74. Gold for a guild's bank travels in the bag until MySQL has it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_12_6" id="__nav_12_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accounts and security
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_12_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Accounts and security
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0011-a-login-server-of-its-own/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. A separate login server, with Argon2id and one-time tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0014-tls-with-an-authority-of-our-own/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. TLS 1.3 between the clients and the servers, with a private certificate authority
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0025-the-server-checks-what-a-client-asks-for/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    25. The server checks what a client asks for, and a red-team client tries it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0063-a-downloaded-client-asks-for-its-server-and-trusts-a-servers-authority-once-its-player-has-compared-its-fingerprint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    63. A downloaded client asks for a server, and trusts the server's authority once the player has compared the fingerprint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0075-a-downloaded-client-starts-at-our-server-and-ships-its-authority/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    75. A downloaded client starts at our server and ships the server's authority
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_12_7" id="__nav_12_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The client
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_12_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The client
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0006-draw-the-client-with-vulkan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Draw the client with Vulkan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0007-draw-the-client-with-raylib-and-imgui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Draw the client with raylib, and the interface with Dear ImGui
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0029-the-client-in-a-browser-with-emscripten/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    29. The client in a browser, with Emscripten and WebGL 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0030-offline-the-client-runs-the-worlds-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    30. Offline, the client runs the world's rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0044-looks-are-chosen-once-and-names-show-over-whoever-is-pointed-at-or-picked/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    44. Looks are chosen once, as places in the content's lists, and names show over figures that are pointed at or picked
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0045-translate-the-client-with-gettext-po-files-at-display-and-keep-the-content-english/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    45. The client translates with gettext's PO files, as it shows each string, and the content stays English
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0057-phones-play-the-browsers-client-with-a-floating-stick-taps-and-an-attack-button/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    57. Phones play the browser's client with a floating stick, taps and an attack button
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0058-phones-lay-the-hud-out-in-landscape-and-type-through-the-pages-own-text-field/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    58. Phones lay the HUD out in landscape, and type through the page's text field
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0059-the-android-client-is-the-desktop-client-built-with-the-ndk-in-an-apk-made-without-gradle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    59. The Android client is the desktop client built with the NDK, in an APK made without Gradle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0060-on-android-text-fields-type-through-a-bar-the-client-draws-with-the-keyboard-asked-for-over-jni/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    60. On Android, text fields type through a bar the client draws, with the keyboard asked for over JNI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0061-the-iphone-app-is-the-browsers-client-in-a-wkwebview-from-a-scheme-of-the-apps-own/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    61. The iPhone app is the browser's client in a WKWebView, from a custom URL scheme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0064-the-spider-walks-with-a-policy-trained-by-ppo-in-mujoco-with-hne-and-run-without-libtorch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    64. The spider walks with a policy trained by PPO in MuJoCo, with HNE, and run without LibTorch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0068-pieces-that-fall-off-monsters-are-rigid-bodies-in-jolt-physics-which-the-client-runs-for-show/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    68. Pieces that fall off monsters are rigid bodies in Jolt Physics, which the client runs for show
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_12_8" id="__nav_12_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gameplay and content
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_12_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Gameplay and content
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0019-content-as-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19. Content as data, in protobuf's text format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0033-players-fight-each-other-in-duels-that-end-at-one-health/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    33. Players fight each other in duels, which end at one health
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0034-duel-blows-are-checked-where-the-attacker-saw-the-target/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    34. Duel blows are checked where the attacker saw the target, up to 200 milliseconds back
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0035-a-monsters-skill-lands-where-it-was-aimed/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    35. A monster's skill lands where it was aimed, after a telegraph players can step out of
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0036-a-boss-fights-who-hurt-it-most-and-shares-its-death/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    36. A boss fights the player that hurt it most, and the death counts for all players that took 5% of the boss's health
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0040-check-the-content-as-a-graph-with-smollergraph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    40. Check the content as a graph, with smollerGraph, in the tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0041-guilds-at-war-hurt-each-other-anywhere/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    41. Guilds at war hurt each other anywhere, for half an hour, and count their kills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0042-a-war-kill-counts-once-and-nobody-leaves-a-war/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    42. A war kill counts once, a victim scores once every five minutes, and nobody leaves a war
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0043-craft-from-the-bag-without-a-station-and-a-recipe-needs-all-it-takes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    43. Craft from the bag, without a station, and a recipe needs all it takes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0047-a-faction-is-sworn-to-once-at-its-herald-and-means-nothing-in-a-fight-yet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    47. A faction is sworn to once, at the herald, guilds have none, and it means nothing in a fight yet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0048-campus-martius-is-its-worlds-instance-with-one-land-open-on-a-schedule/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    48. Campus Martius is an instance of the world, with one land, open on a schedule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0049-players-go-to-campus-martius-by-their-herald-are-saved-by-them-and-sent-home-as-it-closes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    49. Players go to Campus Martius by their herald, with a Move, are saved by them, and are sent home as it closes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0050-factions-are-enemies-in-campus-martius-alone-and-its-kills-are-kept-in-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    50. Factions are enemies in Campus Martius alone, and the kills there are kept in memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0054-a-standard-goes-to-the-faction-that-hurt-its-boss-most-and-a-guardian-holds-it-for-them/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    54. A standard goes to the faction that hurt the boss most, and a guardian holds it for them
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0055-towers-fall-to-the-faction-that-hurt-them-most-and-the-board-ranks-by-a-score/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    55. Towers fall to the faction that hurt them most, and the board ranks by a score
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0072-resource-nodes-come-from-the-seed-and-the-server-sends-those-that-are-gone/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    72. Resource nodes come from the seed of the land, and the server sends those that are gone
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0076-the-guardian-of-a-standard-sends-out-small-guardians-for-its-faction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    76. The guardian of a standard sends out small guardians for the faction that holds it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_12_9" id="__nav_12_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment and monitoring
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_12_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deployment and monitoring
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0009-prometheus-grafana-and-loki/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Metrics, logs and alerts with Prometheus, Grafana and Loki
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0016-deploy-with-compose-to-one-server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16. Deploy with Compose to one server, and hand the players over
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0038-trace-requests-with-a-tracer-of-our-own/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    38. Trace requests with a custom tracer in the formats of OpenTelemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0039-objectives-with-error-budgets-and-chaos-in-staging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    39. Objectives with error budgets, and chaos experiments in staging, never in production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_13_2" id="__nav_13_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Common
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Common
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/content/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Content
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/logging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/terrain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terrain and paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_13_3" id="__nav_13_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Servers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/world/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The world
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/world-server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The world server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/login/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logins and accounts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/saving/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saving
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics, traces and events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_13_4" id="__nav_13_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Client
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/client-frame/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A frame of the client
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/client-world/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The client's world
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/rendering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rendering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/cinematics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cinematics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/scenery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scenery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/figures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Figures and fx
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sound/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sound
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/interface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The interface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/translations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Translations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/platform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Windows, browsers and phones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_13_5" id="__nav_13_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/cheat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The cheat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/cinema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cinema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_13_6" id="__nav_13_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machine learning
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Machine learning
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/reinforcement-learning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reinforcement learning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+    <li class="md-nav__item docs-nav-extra docs-nav-extra--first">
+      <a class="md-nav__link" href="https://nanommo.github.io/episodes/">Episodes</a>
+    </li>
+    <li class="md-nav__item docs-nav-extra">
+      <a class="md-nav__link" href="../coverage/">Coverage</a>
+    </li>
+    <li class="md-nav__item docs-nav-extra">
+      <a class="md-nav__link" href="https://github.com/nanoMMO/nanoMMO">GitHub repository</a>
+    </li>
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#monitoring-and-load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitoring and load
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Monitoring and load">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-the-panels-compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the panels compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-queues-in-redis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The queues in Redis
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alerts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alerts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tracing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tracing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tracing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#whats-traced" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's traced
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-a-trace-goes-from-one-process-to-another" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a trace goes from one process to another
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sampling
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-traces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading traces
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-the-traces-showed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the traces showed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#analytics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Analytics
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+                  
+
+
+  
+  
+
+
+<h1 id="monitoring-logs-traces-and-analytics">Monitoring, logs, traces and analytics<a class="headerlink" href="#monitoring-logs-traces-and-analytics" title="Permanent link">&para;</a></h1>
+<h2 id="monitoring-and-load">Monitoring and load<a class="headerlink" href="#monitoring-and-load" title="Permanent link">&para;</a></h2>
+<p>The servers expose Prometheus metrics, from which the objectives in <a href="../reliability/">Reliability</a>
+are made.</p>
+<table data-phone="rows" data-columns="3" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Process</th>
+<th role="columnheader">Port</th>
+<th role="columnheader">Prometheus finds it by</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Process">World</td>
+<td role="cell" data-label="Port">9464, http://localhost:9464/metrics</td>
+<td role="cell" data-label="Prometheus finds it by">Consul, the name as the <code>world</code> label, plus <code>campus="1"</code> on a Campus Martius (<a href="../worlds/#campus-martius">Worlds</a>)</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Process">Bots</td>
+<td role="cell" data-label="Port">9465</td>
+<td role="cell" data-label="Prometheus finds it by">Docker DNS, <code>bots</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Process">Saver</td>
+<td role="cell" data-label="Port">9466</td>
+<td role="cell" data-label="Prometheus finds it by"><code>saver</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Process">Login server</td>
+<td role="cell" data-label="Port">9467</td>
+<td role="cell" data-label="Prometheus finds it by"><code>login</code></td>
+</tr>
+</tbody>
+</table>
+<table data-phone="rows" data-columns="3" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Metric</th>
+<th role="columnheader">Labels</th>
+<th role="columnheader">Measures</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_players_online</code></td>
+<td role="cell" data-label="Labels"><code>land</code></td>
+<td role="cell" data-label="Measures">Players online</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_monsters</code></td>
+<td role="cell" data-label="Labels"><code>land</code></td>
+<td role="cell" data-label="Measures">Living monsters, all of which have an AI</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_tick_duration_seconds</code></td>
+<td role="cell" data-label="Labels"></td>
+<td role="cell" data-label="Measures">The tick (histogram)</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_monsters_thinking</code>, <code>nanommo_monsters_duration_seconds</code></td>
+<td role="cell" data-label="Labels"></td>
+<td role="cell" data-label="Measures">Monsters that thought in the last tick, and their time a tick</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_broadcast_duration_seconds</code></td>
+<td role="cell" data-label="Labels"></td>
+<td role="cell" data-label="Measures">Putting the worlds together and sending them, a tick</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_delta_duration_seconds</code></td>
+<td role="cell" data-label="Labels"></td>
+<td role="cell" data-label="Measures">The part of that finding what each client has already</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_world_bytes</code></td>
+<td role="cell" data-label="Labels"></td>
+<td role="cell" data-label="Measures">Each client's world a tick, the datagrams with the client's part (histogram)</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_world_pieces_total</code></td>
+<td role="cell" data-label="Labels"><code>how</code></td>
+<td role="cell" data-label="Measures">Players and monsters in the clients' worlds, sent <code>whole</code>, sent as a place alone when they <code>moved</code>, <code>still</code> as the client has them, or <code>held</code> back by the budget</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_save_duration_seconds</code></td>
+<td role="cell" data-label="Labels"></td>
+<td role="cell" data-label="Measures">Saving players, a tick</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_storage_duration_seconds</code></td>
+<td role="cell" data-label="Labels"></td>
+<td role="cell" data-label="Measures">From asking the storage thread for a login or a MySQL change to the answer, with the wait in the queue</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_bytes_sent_total</code>, <code>nanommo_messages_received_total</code></td>
+<td role="cell" data-label="Labels"></td>
+<td role="cell" data-label="Measures">Bytes sent, messages received</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_chat_lines_total</code></td>
+<td role="cell" data-label="Labels"><code>result</code></td>
+<td role="cell" data-label="Measures">Chat lines, said, whispered, nearby, rolled or refused</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_chat_relay_duration_seconds</code></td>
+<td role="cell" data-label="Labels"></td>
+<td role="cell" data-label="Measures">Chat from the other instances of the world, from Redis taking it to this server having it (histogram, with the entries that came as the count)</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_stories_total</code>, <code>nanommo_story_duration_seconds</code></td>
+<td role="cell" data-label="Labels"><code>result</code></td>
+<td role="cell" data-label="Measures">Stories asked for, told, refused or failed, and their time</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_players_dropped_total</code></td>
+<td role="cell" data-label="Labels"><code>why</code></td>
+<td role="cell" data-label="Measures">Players dropped unsaved</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_war_kills_total</code></td>
+<td role="cell" data-label="Labels"></td>
+<td role="cell" data-label="Measures">War kills handed to the saver, which the MySQL war scores should add up to</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_battle_kills_total</code>, <code>nanommo_captures_total</code>, <code>nanommo_towers_taken_total</code></td>
+<td role="cell" data-label="Labels"><code>faction</code></td>
+<td role="cell" data-label="Measures">Campus Martius kills, standards and towers taken, from zero at the start</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_field_duration_seconds</code></td>
+<td role="cell" data-label="Labels"></td>
+<td role="cell" data-label="Measures">Campus Martius bosses and towers, a tick</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_bot_world_age_seconds</code></td>
+<td role="cell" data-label="Labels"><code>transport</code></td>
+<td role="cell" data-label="Measures">Bots. Age of the world on a player's screen</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_bot_login_duration_seconds</code></td>
+<td role="cell" data-label="Labels"><code>result</code></td>
+<td role="cell" data-label="Measures">Bots. Logins, timeouts included</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_duplicate_items</code></td>
+<td role="cell" data-label="Labels"></td>
+<td role="cell" data-label="Measures">Saver. Serials that more than one item in MySQL has after the last flush, zero unless an item was copied (<a href="../anti-cheat/#copied-items">Copied items</a>)</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_saver_flushed_timestamp_seconds</code>, <code>nanommo_unsaved_players</code></td>
+<td role="cell" data-label="Labels"></td>
+<td role="cell" data-label="Measures">Saver. End of the last good flush, players waiting for the next</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_login_duration_seconds</code></td>
+<td role="cell" data-label="Labels"><code>result</code></td>
+<td role="cell" data-label="Measures">Login server. Time to answer, <code>ok</code>, <code>refused</code> or <code>failed</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_login_limited_total</code></td>
+<td role="cell" data-label="Labels"><code>per</code></td>
+<td role="cell" data-label="Measures">Login server. Logins and new accounts turned away for too many tries, per <code>address</code> or per <code>account</code> (<a href="../accounts/">Accounts</a>)</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Metric"><code>nanommo_clients_stalled_total</code></td>
+<td role="cell" data-label="Labels"></td>
+<td role="cell" data-label="Measures">Clients let go once over a megabyte waited to be sent to them (<a href="../networking/#a-client-that-stops-reading">Networking</a>)</td>
+</tr>
+</tbody>
+</table>
+<p><a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/compose.yaml"><code>compose.yaml</code></a> starts the servers, MySQL and Redis with Prometheus, scraping the worlds at a 2 s
+interval, and Grafana, provisioned from <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/tree/main/monitoring"><code>monitoring/</code></a>. The server dashboard sums a world's instances
+and the Campus Martius of that world, and plots tick p50 and p99 beside the mean time of the monsters, the worlds
+and the delta, client worlds a tick, pieces a second by <code>how</code>, and the Campus Martius counts by
+faction with the field time.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build
+</span></code></pre></div>
+<p>Prometheus scrapes MySQL as well, through the MySQL server exporter (<code>mysqld-exporter</code>, job
+<code>nanommo-mysql</code>), and the nanoMMO MySQL dashboard plots the connections, buffer pool hit rate,
+queries a second by command and slow queries a minute. Redis goes through the Redis exporter
+(<code>redis-exporter</code>, job <code>nanommo-redis</code>) onto the nanoMMO Redis dashboard (<a href="#the-queues-in-redis">The queues in
+Redis</a>). Prometheus also probes the website's health check,
+<code>http://web:8080/up</code>, through the blackbox exporter (<code>blackbox-exporter</code>, job <code>nanommo-uptime</code>), and
+the nanoMMO website dashboard shows whether it is up and the check's time by phase.</p>
+<h3 id="what-the-panels-compute">What the panels compute<a class="headerlink" href="#what-the-panels-compute" title="Permanent link">&para;</a></h3>
+<p>The servers expose gauges, which go up and down, counters, which grow by one per event and start at 0 with their process,
+and histograms, which count their values into buckets (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/server/telemetry/metrics.cc"><code>server/telemetry/metrics.cc</code></a>). The panels and the alerts derive
+the rest from them.</p>
+<p>A window <span class="arithmatex">\(w\)</span> of a counter has the samples <span class="arithmatex">\(c_1, \dots, c_n\)</span> from the times <span class="arithmatex">\(t_1, \dots, t_n\)</span>, which are 7 or 8 in 15 s. <code>rate</code> adds up how much the counter grew from sample to sample. A sample below the one before it comes from a new
+process, and counts in full.</p>
+<div class="arithmatex">\[
+\text{rate}_w(c) = \frac{1}{t_n - t_1} \sum_{i=2}^{n} \begin{cases} c_i - c_{i-1} &amp; c_i \ge c_{i-1} \\ c_i &amp; c_i &lt; c_{i-1} \end{cases}
+\]</div>
+<p>What a process counted after the last scrape, which is up to 2 s, is missing from the sum.</p>
+<p>A histogram has the sum and the number of the values as counters too. The mean time of the monsters, the worlds
+and the delta is the rate of one over the rate of the other.</p>
+<div class="arithmatex">\[
+\bar{x} = \frac{\text{rate}_w(\text{sum})}{\text{rate}_w(\text{count})}
+\]</div>
+<p>For a percentile, bucket <span class="arithmatex">\(j\)</span> counts the values up to the bound <span class="arithmatex">\(u_j\)</span>, including those in the buckets below it, and <span class="arithmatex">\(u_0 = 0\)</span>. With <span class="arithmatex">\(N_j\)</span> for the rate of that bucket, summed over the instances of a world, and <span class="arithmatex">\(N\)</span> for the rate of all values,
+<code>histogram_quantile</code> looks for the first bucket with <span class="arithmatex">\(N_j \ge q \times N\)</span>, and places the quantile <span class="arithmatex">\(q\)</span> in it as if the values were
+spread evenly.</p>
+<div class="arithmatex">\[
+x_q = u_{j-1} + (u_j - u_{j-1}) \times \frac{q \times N - N_{j-1}}{N_j - N_{j-1}}
+\]</div>
+<p>Out of 300 ticks with 290 up to 10 ms and 298 up to 20 ms, the p99 is <span class="arithmatex">\(10 + 10 \times \frac{297 - 290}{298 - 290} = 18.75\)</span> ms.</p>
+<ul>
+<li>The error is smaller than the bucket, which is 10 ms wide for a tick between 10 and 50 ms.</li>
+<li>A percentile above the last bound is drawn at that bound. A tick of 12 s shows as 1 s.</li>
+<li>The rates of the buckets are summed before the percentile is taken, since the p99 of two instances doesn't follow from
+  the p99 of each.</li>
+</ul>
+<h3 id="the-queues-in-redis">The queues in Redis<a class="headerlink" href="#the-queues-in-redis" title="Permanent link">&para;</a></h3>
+<p>What the servers pass on to each other waits in Redis, in streams and in sets of keys. The nanoMMO Redis
+dashboard, http://localhost:3000/d/nanommo-redis, shows how much of it waits and how fast it comes in, beside
+the commands a second and the memory.</p>
+<p><img alt="The nanoMMO Redis dashboard with the events of the recorder, the queues of the saver and the chat between two instances" src="../screens/grafana-redis.webp" /></p>
+<table data-phone="rows" data-columns="4" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Key</th>
+<th role="columnheader">Written by</th>
+<th role="columnheader">Read by</th>
+<th role="columnheader">A sign of trouble</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Key"><code>events</code>, a stream</td>
+<td role="cell" data-label="Written by">The worlds</td>
+<td role="cell" data-label="Read by">The recorder, into ClickHouse</td>
+<td role="cell" data-label="A sign of trouble"><code>redis_stream_group_lag</code> grows, since the recorder doesn't keep up or is down. The stream is cut at about a million entries</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Key"><code>trades</code>, <code>war_kills</code>, streams</td>
+<td role="cell" data-label="Written by">The worlds</td>
+<td role="cell" data-label="Read by">The saver, into MySQL, which then removes them</td>
+<td role="cell" data-label="A sign of trouble"><code>redis_stream_length</code> stays above zero for longer than a flush, five seconds</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Key"><code>players:unsaved</code>, <code>items:unsaved</code>, <code>players:saving</code>, sets</td>
+<td role="cell" data-label="Written by">The worlds</td>
+<td role="cell" data-label="Read by">The saver</td>
+<td role="cell" data-label="A sign of trouble"><code>redis_key_size</code> grows from flush to flush</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Key"><code>chat:&lt;world&gt;:live</code>, a stream</td>
+<td role="cell" data-label="Written by">The instances of a world</td>
+<td role="cell" data-label="Read by">The other instances (<a href="../chat/#between-instances">Between instances</a>)</td>
+<td role="cell" data-label="A sign of trouble"><code>nanommo_chat_relay_duration_seconds</code> is far above a few milliseconds</td>
+</tr>
+</tbody>
+</table>
+<p>With <span class="arithmatex">\(\lambda\)</span> entries a second coming in and <span class="arithmatex">\(\mu\)</span> that the reader takes, the length <span class="arithmatex">\(L\)</span> of a queue grows or shrinks by
+their difference. While it is steady, <a href="https://en.wikipedia.org/wiki/Little%27s_law">Little's law</a> gives the time <span class="arithmatex">\(W\)</span> that
+an entry waits.</p>
+<div class="arithmatex">\[
+L(t) = L(0) + (\lambda - \mu) \times t \qquad W = \frac{L}{\lambda}
+\]</div>
+<p>The panel of the entries added shows <span class="arithmatex">\(\lambda\)</span>, and that of the events the recorder hasn't read shows <span class="arithmatex">\(L\)</span>. A recorder that
+was down for <span class="arithmatex">\(T\)</span> seconds finds <span class="arithmatex">\(\lambda \times T\)</span> events waiting, and has caught up after <span class="arithmatex">\(\lambda \times T / (\mu - \lambda)\)</span> seconds. Once
+<span class="arithmatex">\(\lambda \times T\)</span> passes a million, the stream has dropped the oldest.</p>
+<p>The exporter reads the keys that <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/compose.yaml"><code>compose.yaml</code></a> names for it, which spares Redis a scan of all keys at a
+scrape interval of 2 s. A world with another name needs the chat stream of that world added there.</p>
+<table data-phone="rows" data-columns="2" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Service</th>
+<th role="columnheader">URL</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Service">Grafana, on the nanoMMO server dashboard</td>
+<td role="cell" data-label="URL">http://localhost:3000</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Service">Prometheus</td>
+<td role="cell" data-label="URL">http://localhost:9090</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Service">Pyroscope (<a href="../benchmarking/">Benchmarking and profiling</a>)</td>
+<td role="cell" data-label="URL">http://localhost:4040</td>
+</tr>
+</tbody>
+</table>
+<p><code>nanommo_bot</code> plays like a player, which makes the servers count, save and send as they would for
+players.</p>
+<p>Bots log in as bot1, bot2 and up, creating the account the first time. A bot that loses the world
+logs in again after a wait doubling from 1 s to 30 s per failed try, plus a random part, at five
+logins a second at most.</p>
+<table data-phone="pair" data-columns="2">
+<thead>
+<tr>
+<th>Argument</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, 2</td>
+<td>Login server host, game server host</td>
+</tr>
+<tr>
+<td>3, 4</td>
+<td>Bots, seconds to spread their arrival over</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Number of the first bot, for several swarms on one server</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>udp</code> (default) or <code>tcp</code> for the worlds</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>war</code>, <code>campus</code> or <code>town</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>With <code>town</code>, the file of names</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>war</code>, odd bots are in Red and even ones in Blue. The first bots of both found the guilds, declare war
+and invite the rest. A leader without the founding fee hunts and gathers aurei near the camp until it
+can pay the price in <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/data/guilds.txtpb"><code>data/guilds.txtpb</code></a>. The keeper of a town uses the game-master command <code>/aurei</code> for
+the shortfall when it founds a guild. A bot at war waits at the camp, in lines of five 8 m west (Red)
+or east (Blue) of the spawn, until that side is all in or 90 s after joining, then targets the nearest
+enemy in sight before monsters and quests (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/tools/bot/war.h"><code>tools/bot/war.h</code></a>).</p>
+<p>With <code>campus</code>, sworn bots ask their herald to go while Campus Martius has over a minute left, and
+follow the <code>Move</code> there and back as for a handover (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/tools/bot/campus.h"><code>tools/bot/campus.h</code></a>). There they pick targets
+in this order.</p>
+<ul>
+<li>One bot in two by number fights a rival within 6 m first.</li>
+<li>The rest go for one of the three closest standards that others hold, chosen by bot number to spread
+  the faction, and attack the boss there.</li>
+<li>Once their faction holds two standards, all the bots storm the base with the fewest towers left, since
+  a tower outlasts bots that come in ones and twos.</li>
+<li>On the way they fight rivals within 25 m.</li>
+</ul>
+<p>In a fight, a bot decides once or twice a second (<a href="../api/bots/#bot-engage"><code>Bot::Engage</code></a> in <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/tools/bot/bot.cc"><code>tools/bot/bot.cc</code></a>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/tools/bot/bout.h"><code>tools/bot/bout.h</code></a>).</p>
+<table data-phone="rows" data-columns="2" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Share of the decisions</th>
+<th role="columnheader">What it does</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Share of the decisions">One in five, within 3 m of the edge of the target</td>
+<td role="cell" data-label="What it does">Runs a step around the target for 0.4 s, half of the bots one way and half the other</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Share of the decisions">One in four of the rest</td>
+<td role="cell" data-label="What it does">Uses a skill that is ready. One that heals waits until the bot has less than 60% of full health, and one that hits all around until the target is in reach</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Share of the decisions">The others</td>
+<td role="cell" data-label="What it does">Goes on with the swing</td>
+</tr>
+</tbody>
+</table>
+<p>On the run, a bot dashes over open and dry ground, at varied times (<code>Dashing</code>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/tools/bot/dashing.h"><code>tools/bot/dashing.h</code></a>).</p>
+<table data-phone="rows" data-columns="2" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">When</th>
+<th role="columnheader">Dashes</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="When">Over 6.5 m left to run, after half a second in one direction</td>
+<td role="cell" data-label="Dashes">7 to 20 s apart</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="When">The same in a battle, a war or after a target</td>
+<td role="cell" data-label="Dashes">3.5 to 9 s apart</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="When">In the area of a monster's skill or on corrupted ground</td>
+<td role="cell" data-label="Dashes">Out of it, three times in five</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>town</code>, one bot logs in per name in the file, 2 s apart, whatever the third and fourth
+arguments say, as that name under an account of <code>v</code> and a hash of the name, with a build, skin and
+hair from the same hash. The bots stroll round the first land's town, and names added to the file
+come in after the rest. They take the lines added to <code>commands.txt</code> beside the file after the swarm
+starts, each <code>&lt;name&gt; &lt;command&gt; [&lt;word&gt;]</code>, which the watcher of a stream's chat writes
+(<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/tools/bot/main.cc"><code>tools/bot/main.cc</code></a>).</p>
+<ul>
+<li>Bots follow the player that <code>NANOMMO_TOWN_FOLLOW</code> names from their login, in a loose crowd of
+  groups of two to four, a few that stand alone and a few that sit at the edge (<code>CrowdSpotOf</code>,
+  <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/tools/bot/crowd.h"><code>tools/bot/crowd.h</code></a>). The layout comes from a hash of the bot number, which gives the members of a
+  group the same center without a message between them. Members stand about 1.2 m apart, groups at
+  least 1.9 m, and the crowd reaches 3.6 m plus 1.55 m times the square root of the number in it. A group
+  with places blocked by a wall, a tree or water moves closer or round the player, and a bot
+  steps aside where somebody already stands within 0.8 m.</li>
+<li>A group stands at least 1.6 m from the campfires of the town, which burn within 0.8 m (<code>CanStand</code>).</li>
+<li>A bot that stands faces the center of the group, one of the members, the player or, if it is
+  alone, somebody near or the view, and picks anew after 7 to 21 s. Since the server faces a player
+  where it moves, a turn is a row of steps of a centimeter (<code>Turning</code>). Groups shift by up to half a
+  meter after 45 to 95 s, and the crowd shows one emote in about 20 s, whatever the size.</li>
+<li>When the player pets a pet with <code>/pet</code>, the followers that have one pet theirs too, each after 0.3 to 2 s
+  (<code>Gestures</code>), sitting ones included. They also do it now and then among their other emotes. A <code>pet</code> line
+  asks one bot for it, or all of them in the name of the keeper, as in <code>Skykeeper pet</code>.</li>
+</ul>
+<p><img alt="The player kneels by a brook under a row of hearts, while the chat names the others that pet theirs" src="../screens/town-pets.webp" /></p>
+<ul>
+<li>When the player sits down on a bench, a chair or a throne, the followers take the free seats within 16 m on the same
+  floor (<code>SeatSearch</code>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/tools/bot/seat_search.h"><code>tools/bot/seat_search.h</code></a>). A bot takes the bot number as the place to begin in the list by distance, which spreads
+  them without a message, and goes on to the next seat when somebody else is on it or after 15 s on the way. Those left
+  without one stay in the crowd. They get up when the player walks off.</li>
+<li>The crowd stays while the player moves within 4.5 m. Past that, bots set off after 0.1 to 2.5 s,
+  each at a pace between 82% and 100% of the full speed, on a line that bends and sways, and
+  walk until they fall 3 to 7 m behind. They take their places again once the player has stood for
+  0.3 to 1.8 s. More than 14 m from the place it takes, or blocked on the way, a bot asks the world to walk it
+  there, which goes round trees, rocks and walls.</li>
+<li><code>NANOMMO_TOWN_FOLLOW_SHARE</code> is the share of the bots that follow at a time, 0.6 by default. Groups
+  take turns, about five and a half minutes with the player and three and a half elsewhere, which
+  keeps between 48% and 68% of 25 bots with the player (<code>Follows</code>). The others hunt by the lake or in
+  the old wood, watch the clockwork figures or the fountain, go from shop to shop or walk the
+  streets, at places read from the land (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/tools/bot/outing.h"><code>tools/bot/outing.h</code></a>). They then run back to where they last
+  saw the player, and count as lost after 50 s and another second per 6 m of the way. A share of 1
+  keeps all with the player at all times. Bots with names that come in later, and those told to <code>follow</code>,
+  stay for four minutes first.</li>
+<li>In <a href="../worlds/#joined-lands">joined lands</a> a group spends a turn elsewhere in the land where it
+  starts or in one next to it, which are equally likely (<code>LandOfTurn</code>). From the Meadows, two groups in
+  three set out for Candlemere or the Ashlands on foot, which takes about a minute, and walk back over
+  the border when their turn ends. A bot that finds no way there spends the turn where it is.</li>
+<li><code>NANOMMO_TOWN_FLYERS</code> is the number of followers that fly with the player, 6 by default and 8 at
+  most, while 0 keeps them on the ground (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/tools/bot/escort.h"><code>tools/bot/escort.h</code></a>). The places go to the nearest
+  followers that have a mount with wings (<code>FillWing</code>). They get on once the player sits on such a mount
+  outside the town, take off up to 1.5 s after the player, and get off again when the player does.
+  The other followers wait below.</li>
+<li>A flyer holds a place 6 to 20 m from the player, beside or ahead, up to 2.6 m higher or lower, and
+  sways about it (<code>StationOf</code>). The places are at least 6 m to the side of the line from the player
+  to the camera. While the player hovers or stands on an island, the flyers circle at 13 to 24 m and
+  4.5 m/s, and after 150 s round an island they land.</li>
+<li>Once the player lands, the flyers glide to dry, open ground near them and sink onto it
+  (<code>LandingNear</code>). A flyer also lands when it has lost the place it had or the player, counted as lost
+  after 2 s out of sight or past 55 m. One that has been blocked for 1.5 s backs off to the side and
+  up, and lands after the fourth time within 12 s of each other. If it finds no way down, it counts
+  as lost, and the keeper summons it to the player, which ends the flight.</li>
+<li>With <code>NANOMMO_TOWN_KEEPER</code> set, the keeper hands out the mounts (<code>Swarm::Saddle</code>), one character at
+  a time, to as many as <code>NANOMMO_TOWN_FLYERS</code> divided by the share that follows, which is 10 by
+  default. It gives the character the first item of <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/data/items.txtpb"><code>items.txtpb</code></a> with a winged mount, summons the
+  character and drops the item, which the character picks up once the world has saved the bag of the
+  keeper, and equips. A character with a full bag throws down the item in the last slot first and
+  picks it up again afterwards. The characters keep their mounts in the database.</li>
+<li>In a war between two guilds of the town, their members meet on a field at (-85, -70) of the
+  Meadows, west of the town (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/tools/bot/war.h"><code>tools/bot/war.h</code></a>). They gather at two camps 30 m apart, where a bot
+  moves to another place in the lines after 3 s, and charge at the same moment, for 31 of each 40
+  seconds by the clock. Enemies outside the field let each other pass, since both guilds return to life
+  in the square.</li>
+<li>A bot takes a trade from anyone that asks within reach, and gives the stack in the bag that is worth the
+  most without being worth more than what it gets, by the prices of the merchants (<code>Barter</code>,
+  <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/tools/bot/barter.h"><code>tools/bot/barter.h</code></a>). In a full bag it makes room for what it's offered, by destroying one stack at a
+  time of the item that it has the most stacks of (<code>InTheWayOfTrade</code>). It stands still meanwhile and cancels
+  after 60 s without a change. An invitation to a party is accepted too, and a bot that follows nobody goes
+  with the one that invited it for 10 minutes. A duel is accepted at the next step of the stroll.</li>
+<li>The bots of the town join a faction battle through their herald from three minutes before the fight
+  (<code>Calls</code> in <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/tools/bot/campus.h"><code>tools/bot/campus.h</code></a>), and fight there like the bots of <code>campus</code>.</li>
+<li>While the player fights a monster, the followers fight too, as in the table above, and the server runs them
+  up to their target. The first twelve that follow take the monster
+  that the player swings at or hits, or after a blow on them the nearest within 6 m of them, and the
+  others take the ones within 10 m, or watch. They follow again once it's dead, 20 m from the player,
+  or 8 s have passed without a swing, a hit or a blow. <code>stroll</code> sends a bot back round the town until
+  the next login.</li>
+<li>A bot picks up what it earned as it goes, without a stop. With the keys it walks by, it asks for all
+  drops in reach once a second while one of them belongs to it, and out of a fight it walks to one of
+  the drops it earned within 12 m, once per drop (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/tools/bot/gather.h"><code>tools/bot/gather.h</code></a>). It leaves other players' drops.</li>
+<li><code>hunt</code> takes a bot out to quests and fights near the town for two minutes, and <code>duel</code> has it
+  challenge another viewer's character, picked at random, for a minute. <code>say</code> writes a line from a
+  short list in the chat, such as <code>hi</code> or <code>gg</code>, while <code>skill</code> uses a skill at random, at the monster
+  it fights if it fights one, since a skill at one foe with none picked is dropped.</li>
+<li>The game master that <code>NANOMMO_TOWN_KEEPER</code> names, and that the servers' <code>NANOMMO_GAME_MASTERS</code> has to
+  list, logs in first and vanishes. It changes the <code>weather</code>, the <code>time</code> of day and the <code>wind</code> when
+  a viewer asks, printing the weather once it changes. The sky belongs to a land, and with
+  <code>NANOMMO_TOWN_FOLLOW</code> set the keeper joins the followed player with <code>/summon</code> before each change.
+  A line in the name of the keeper, such as <code>Skykeeper battle 5,15</code>, opens Campus Martius with 5 minutes of
+  lobbies and 15 of fighting, like <code>/battle 5 15</code> from a game master.</li>
+<li><code>NANOMMO_TOWN_CROWD</code> names a second file of names, which join after those of the town.</li>
+<li>The bots read both files again every 10 s. A character missing from them for two reads in a
+  row logs out, and logs in again within 10 s of the name coming back (<code>Attendance</code>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/tools/bot/attendance.h"><code>tools/bot/attendance.h</code></a>), so
+  a script that rewrites the crowd's file fills and empties the world. New names log in one after
+  another, spread like those at the start.</li>
+<li><code>NANOMMO_TOWN_FOLLOWERS</code> is the most bots that follow at a time. With 200 characters in and a limit of
+  40, one in five follows, and the others go about the land. 0, the default, sets no limit.</li>
+<li>With <code>NANOMMO_TOWN_FOLLOW</code> set, the keeper swears the characters to the faction of the followed
+  player with <code>/side</code> as they come in. It summons a follower to their side with <code>/summon</code> once the
+  follower has lost sight of them for 5 s while alive and out of a hunt, a duel or a turn elsewhere,
+  at most once in 20 s per character, which fetches it from another land as well (<code>Swarm::Gather</code>).
+  Nine go along into a dungeon (<code>kMostDelvers</code>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/tools/bot/follow.h"><code>tools/bot/follow.h</code></a>), the viewers' characters first. The
+  others wait until a bot sees the player outside, or go back to the town.
+  Once the player has been out of everybody's sight for a minute, as after a logout, the keeper
+  summons those in other lands back to the town, and one character looks for the player every 20 s.</li>
+<li>With <code>NANOMMO_TOWN_GUILD</code> set, the keeper founds a guild of that name and leads it, then asks the
+  characters in as they come, one a second, as the server lets a player act on guilds once a second,
+  and again a minute later while one hasn't joined. The characters say yes to that guild alone, and
+  a character already in a guild from outside the town stays there (<code>Swarm::Enrol</code>).</li>
+<li><code>NANOMMO_TOWN_GUILD</code> takes several guilds with commas between them, such as
+  <code>PleaseSubscribe I,PleaseSubscribe II</code>. A character belongs to one of them by a hash of the name, and
+  leaves another of the town's for it. The first of the members to come founds a guild after the
+  first. The keeper swears two thirds of a guild's members to one faction, the first guild to that of the
+  followed player and the second to the next one (<code>RivalFaction</code>). The last third of both guilds goes to
+  the third faction, which makes the three sides of Campus Martius equal (<code>TurnsFor</code>). Those that swear to
+  another faction than the followed player leave that player's party as well.</li>
+<li>The leader of a town's guild says yes to a guild that asks it to war. While the war lasts, a
+  character goes for the nearest enemy within 18 m and follows again once none is left there
+  (<code>Bot::Stroll</code>).</li>
+</ul>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>./build/bin/nanommo_bot<span class="w"> </span>localhost<span class="w"> </span>localhost<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="m">10</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>./build/bin/nanommo_bot<span class="w"> </span>localhost<span class="w"> </span>localhost<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">101</span><span class="w"> </span>tcp
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>./build/bin/nanommo_bot<span class="w"> </span>localhost<span class="w"> </span>localhost<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="m">1</span><span class="w"> </span>udp<span class="w"> </span>war
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>./build/bin/nanommo_bot<span class="w"> </span>localhost<span class="w"> </span>localhost<span class="w"> </span><span class="m">60</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">1</span><span class="w"> </span>udp<span class="w"> </span>campus
+</span></code></pre></div>
+<p>About sixty times a second a bot reads the age of the newest world it has from the time the server stamps on it,
+which needs the bots and server on one clock.</p>
+<p>In Docker the swarm defaults to 300 bots over two minutes from bot1, set by <code>BOTS</code>, <code>RAMP</code> and
+<code>BOTS_FIRST</code>. On macOS a few hundred bots need <code>ulimit -n 4096</code> first.
+<code>docker compose --profile load down</code> stops everything.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>bots
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">BOTS</span><span class="o">=</span><span class="m">1000</span><span class="w"> </span><span class="nv">RAMP</span><span class="o">=</span><span class="m">60</span><span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>bots
+</span></code></pre></div>
+<h2 id="alerts">Alerts<a class="headerlink" href="#alerts" title="Permanent link">&para;</a></h2>
+<p>Prometheus evaluates <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/monitoring/alerts.yml"><code>monitoring/alerts.yml</code></a> at a 5 s interval (30 s for the objectives) and lists
+alerts as inactive, pending or firing at http://localhost:9090/alerts.</p>
+<table data-phone="rows" data-columns="2" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Alert</th>
+<th role="columnheader">Fires when</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Alert"><code>WorldFallingBehind</code></td>
+<td role="cell" data-label="Fires when">A world runs under 19 of the 20 ticks a second for a minute</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Alert"><code>WorldDown</code></td>
+<td role="cell" data-label="Fires when">A world that was a target in the last day has been down for a minute</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Alert"><code>TicksBurningBudget</code>, <code>TicksDrainingBudget</code>, <code>LoginsBurningBudget</code>, <code>SavesBurningBudget</code></td>
+<td role="cell" data-label="Fires when">An error budget burns fast (page) or steadily (ticket), in the <code>slos</code> group (<a href="../reliability/#alerts-on-how-fast-a-budget-burns">Reliability</a>)</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Alert"><code>ItemsDuplicated</code></td>
+<td role="cell" data-label="Fires when"><code>nanommo_duplicate_items</code> is above zero for a minute</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Alert"><code>LoginsLimited</code></td>
+<td role="cell" data-label="Fires when">More than 10 logins are turned away in five minutes, per address or per account, for a minute</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Alert"><code>WebsiteDown</code></td>
+<td role="cell" data-label="Fires when">The website's health check fails, or the probe can't be scraped, for a minute</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>WorldFallingBehind</code> sums a world's instances, two of which tick during a handover, and splits
+  off the Campus Martius by <code>campus</code>, because Ember plus the 20 of the Campus Martius would hide Ember
+  falling behind.</li>
+<li>A stopped world leaves Consul and the scrapes, which <code>up == 0</code> misses. A stuck tick stops the
+  heartbeat, Consul drops the world, and <code>WorldDown</code> fires. A Campus Martius alerts and spends the
+  tick budget apart from the world it belongs to.</li>
+<li><code>ItemsDuplicated</code> means a serial on two items, a dupe (<a href="../anti-cheat/#copied-items">Copied items</a>).</li>
+</ul>
+<p>Alertmanager, http://localhost:9093, emails alerts as they fire and resolve, to Mailpit, a
+development mail server shown at http://localhost:8025 and through an API.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>localhost:8025/api/v1/messages<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.messages[].Subject'</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>localhost:8025/api/v1/message/latest<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span>.Text
+</span></code></pre></div>
+<p>A real mail server goes in <code>smtp_smarthost</code> in <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/monitoring/alertmanager.yml"><code>monitoring/alertmanager.yml</code></a>, with
+<code>smtp_auth_username</code> and <code>smtp_auth_password_file</code>. CI runs the rule tests in
+<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/monitoring/alerts_test.yml"><code>monitoring/alerts_test.yml</code></a>.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>alerts
+</span></code></pre></div>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
+<p>The servers, the client, the bots and the tools log with Abseil's
+<a href="https://abseil.io/docs/cpp/guides/logging"><code>LOG()</code></a>. <code>StartLogging</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/common/logging/logging.h"><code>common/logging/logging.h</code></a>), the first call in
+each <code>main</code>, sends it to the output of the program, with an entry per line. The servers log joins, leaves, chat,
+learned skills and errors.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>I1224 11:04:05.123456    1234 server.cc:592] bob left
+</span></code></pre></div>
+<p>A line starts with the level, the month and day, the time, the thread and the place in the code.</p>
+<table data-phone="rows" data-columns="4" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Level</th>
+<th role="columnheader">Stream</th>
+<th role="columnheader"><code>level</code> in Loki</th>
+<th role="columnheader">Covers</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Level"><code>INFO</code></td>
+<td role="cell" data-label="Stream"><code>stdout</code></td>
+<td role="cell" data-label="level in Loki"><code>info</code></td>
+<td role="cell" data-label="Covers">The game's events, and requests refused for a player's mistake, such as a wrong password</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Level"><code>WARNING</code></td>
+<td role="cell" data-label="Stream"><code>stdout</code></td>
+<td role="cell" data-label="level in Loki"><code>warning</code></td>
+<td role="cell" data-label="Covers">Trouble a server recovers from, such as ticks let go, a client that stopped reading or a player with a lease that went to another instance</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Level"><code>ERROR</code></td>
+<td role="cell" data-label="Stream"><code>stderr</code></td>
+<td role="cell" data-label="level in Loki"><code>error</code></td>
+<td role="cell" data-label="Covers">Work that failed, such as a save, or a call to MySQL, Redis or Consul</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://github.com/grafana/loki">Loki</a> keeps the logs of all game containers past the container's
+life, and Grafana queries them beside the metrics.</p>
+<ul>
+<li>Loki runs as one process (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/monitoring/loki.yaml"><code>monitoring/loki.yaml</code></a>) on the volume <code>loki</code>, keeping a week. It indexes
+  labels, not text, which keeps storage cheap.</li>
+<li><a href="https://github.com/grafana/alloy">Alloy</a> finds the containers of the Compose project, <code>nanommo</code>
+  unless <code>COMPOSE_PROJECT_NAME</code> names another, through the read-only Docker socket at a 5 s interval
+  and streams their output to Loki
+  (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/monitoring/config.alloy"><code>monitoring/config.alloy</code></a>), labelled <code>service</code> (<code>server</code>, <code>saver</code>, ...) and <code>stream</code> (<code>stdout</code>,
+  <code>stderr</code>). Lines of our servers get the <code>level</code> of the table above, from their stream and, for
+  warnings, the <code>W</code> they start with. Other images such as MySQL write all to <code>stderr</code> and have no
+  <code>level</code>.</li>
+<li>Docker keeps the last 30 MB of the log of each of our servers, in three files (<code>x-logs</code> in
+  <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/compose.yaml"><code>compose.yaml</code></a>).</li>
+<li>Explore, http://localhost:3000/explore, searches Loki with LogQL.</li>
+</ul>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>{service="server"}                       # the world server's lines
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>{service="server"} |= "joined"           # the ones that say joined
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>{service=~"server|login|saver", level="error"}     # what went wrong
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>{service="server", level="warning"}                # what the world server recovered from
+</span></code></pre></div>
+<p>The server dashboard ends with errors a minute by service (<code>count_over_time</code> over <code>stderr</code>) and the
+live lines, newest first, which puts a spike and the lines of that minute on one page.</p>
+<p>Loki evaluates <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/monitoring/loki-rules.yml"><code>monitoring/loki-rules.yml</code></a> at a 15 s interval and sends to the same Alertmanager
+(<a href="#alerts">Alerts</a>).</p>
+<table data-phone="pair" data-columns="2">
+<thead>
+<tr>
+<th>Alert</th>
+<th>Fires when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SaverFailing</code></td>
+<td>The saver has written errors for a minute, for example while MySQL is down</td>
+</tr>
+</tbody>
+</table>
+<p>A failing saver continues with unsaved players kept in Redis, invisible to the game and the metrics,
+which is why this alert reads logs. Loki runs with <code>auth_enabled</code> off, and the rules sit under the
+tenant it assumes, <code>fake</code>.</p>
+<p>CI validates both configs, since Loki and Alloy refuse unknown fields.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>loki-config<span class="w">      </span><span class="c1"># loki -verify-config</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>alloy-config<span class="w">     </span><span class="c1"># alloy validate</span>
+</span></code></pre></div>
+<p>The checks skip the rules' LogQL. A rule Loki can't parse logs <code>unable to list rules</code> and blocks the
+rest of the group, visible with <code>docker compose logs loki | grep rules</code>.</p>
+<p>In production, Loki listens on the server's localhost, like Prometheus, and Alloy exposes no port.</p>
+<h2 id="tracing">Tracing<a class="headerlink" href="#tracing" title="Permanent link">&para;</a></h2>
+<p>A trace follows one request through the login server, Redis, MySQL, a world and the saver as spans,
+each with a start, a duration and a parent, and shows where a slow request spent the time
+(<a href="../decisions/0038-trace-requests-with-a-tracer-of-our-own/">decision 38</a>).</p>
+<ul>
+<li>The login server, the worlds and the saver post OTLP JSON over HTTP to <code>NANOMMO_OTLP_ENDPOINT</code>.
+  Compose sets http://alloy:4318 and publishes it as http://localhost:4318 for local servers. Unset,
+  a server does not trace, and tests need no collector.</li>
+<li>Alloy samples (<a href="#sampling">Sampling</a>) and forwards to <a href="https://github.com/grafana/tempo">Tempo</a>,
+  one process (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/monitoring/tempo.yaml"><code>monitoring/tempo.yaml</code></a>) on volume <code>tempo</code>, API at http://localhost:3200.</li>
+<li>Tempo writes span metrics into Prometheus (<code>traces_service_graph_*</code>, <code>traces_spanmetrics_*</code>) with
+  exemplars linking samples to traces.</li>
+<li>The traces dashboard, http://localhost:3000/d/nanommo-traces, shows the service graph, requests a
+  second, the slowest durations by kind, and traces over 100 ms, which open in Explore. Anonymous
+  visitors can edit, which Explore requires.</li>
+</ul>
+<p>The tracer is ours, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/server/telemetry/tracing.h"><code>server/telemetry/tracing.h</code></a>, with W3C <code>traceparent</code> (<code>00-&lt;trace id&gt;-&lt;span id&gt;-01</code>)
+and OTLP JSON.</p>
+<ul>
+<li>A thread's open span parents spans started on it.</li>
+<li>Ended spans queue for a tracer thread that sends once a second or at 512, which keeps the tick
+  thread off the collector.</li>
+<li>At 4096 queued, ended spans are dropped, as are batches the collector rejects, both counted in
+  <code>nanommo_spans_dropped_total</code> by the worlds, the saver and the login server.</li>
+<li>A stopping server flushes for up to 2 s.</li>
+</ul>
+<h3 id="whats-traced">What's traced<a class="headerlink" href="#whats-traced" title="Permanent link">&para;</a></h3>
+<p>Spans are named for their work. The service is <code>login</code>, the world instance (such as <code>Ember-7777</code>,
+since two instances can run at once) or <code>saver</code>.</p>
+<table data-phone="rows" data-columns="2" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Trace</th>
+<th role="columnheader">The spans</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Trace">A request to the login server</td>
+<td role="cell" data-label="The spans"><code>log in</code>, <code>create account</code>, <code>enter world</code>, <code>create character</code>, <code>delete character</code>, <code>list characters</code> or <code>list worlds</code>, with <code>argon2id hash</code> or <code>argon2id verify</code> under a login, which is slow on purpose</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Trace">Entering a world</td>
+<td role="cell" data-label="The spans">The login server's <code>enter world</code> and <code>issue token</code>, and the world's <code>hello</code> under that, with <code>lease player</code> and <code>load player</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Trace">A trade</td>
+<td role="cell" data-label="The spans">The world's <code>trade</code>, <code>save players</code> and <code>publish trade</code>, then the saver's <code>save trades</code>, with the transaction in MySQL</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Trace">A handover</td>
+<td role="cell" data-label="The spans">The leaving instance's <code>hand over</code>, <code>pass leases</code> and an <code>issue token</code> for each player, and each player's <code>hello</code> on the next instance</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Redis calls, MySQL statements and Consul requests are child spans, such as <code>redis GETDEL</code>,
+  <code>mysql SELECT players</code> or <code>consul GET /v1/health/service/nanommo-world</code>, with <code>db.system</code> and
+  <code>db.operation</code>. SQL is recorded with <code>?</code> for values, keys and values left out.</li>
+<li>A player's mistake, such as a wrong password, sets <code>nanommo.refused</code>. Server failures, such as
+  MySQL down, mark the span as an error.</li>
+<li>Log lines written while answering a traced request end with <code>trace_id=</code>.</li>
+</ul>
+<p>These aren't traced.</p>
+<ul>
+<li>The tick, which nobody waits on. At 20 a second per world it would be 1.7 million spans a day for
+  what Tracy and <code>nanommo_tick_duration_seconds</code> show (<a href="../benchmarking/">Benchmarking and
+  profiling</a>). The Redis and MySQL calls of a tick, and saver flushes without trades, have no
+  parent and go untraced.</li>
+<li>Gates, crossed inside the tick between land copies in one process.</li>
+<li>The client, since the clocks there drift by minutes and the spans would need a public collector.</li>
+<li>The gateway, which passes the browser client's bytes through unchanged.</li>
+</ul>
+<h3 id="how-a-trace-goes-from-one-process-to-another">How a trace goes from one process to another<a class="headerlink" href="#how-a-trace-goes-from-one-process-to-another" title="Permanent link">&para;</a></h3>
+<p>The traceparent goes in the record that the request is in.</p>
+<ul>
+<li><strong>The token.</strong> Issuing a world-entry token is a producer span with a traceparent that follows the player
+  id in the record, <code>token:&lt;token&gt;</code> holding <code>7 00-…-01</code>. The world redeems it at hello and puts the
+  hello under it, which makes entering a world one trace. Handover tokens work the same, which makes
+  a deploy one trace across both instances. The hello span starts on arrival, before Redis returns
+  the trace.</li>
+<li><strong>The trades stream.</strong> A trade record on <code>trades</code> has a <code>traceparent</code> field from <code>publish trade</code>.
+  The saver's consumer span for a batch is a child of the oldest trade's span and links to the rest.
+  The gap between a trade's world and saver halves is the wait in the stream, up to 5 s.</li>
+</ul>
+<p>A record without a traceparent reads as before, and an unreadable one drops the trace and keeps the
+player. A login session, lasting half an hour across requests, has no trace. Logging in and
+entering a world are separate traces.</p>
+<h3 id="sampling">Sampling<a class="headerlink" href="#sampling" title="Permanent link">&para;</a></h3>
+<p>Alloy samples at the tail (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/monitoring/config.alloy"><code>monitoring/config.alloy</code></a>), deciding on the whole trace held in memory,
+which keeps slow and failed traces that head sampling would keep at the base rate.</p>
+<table data-phone="rows" data-columns="2" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Setting</th>
+<th role="columnheader">Value</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Setting">Wait from a trace's first span</td>
+<td role="cell" data-label="Value">10 s, since a trade's saver half comes up to 5 s after the world half</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Setting">Kept</td>
+<td role="cell" data-label="Value">All traces with an error, all over 100 ms, and 10% of the rest by trace id</td>
+</tr>
+</tbody>
+</table>
+<p>A late span, such as a hello with a token issued 30 s before, follows the decision about the trace. A log line's <code>trace_id</code>
+opens a trace if Alloy kept it.</p>
+<p>Tempo makes the metrics from the traces that were kept, which have more slow ones among them than all traces do. With <span class="arithmatex">\(s\)</span>
+for the share of traces that failed or took over 100 ms, <span class="arithmatex">\(K\)</span> is the share kept, and <span class="arithmatex">\(s'\)</span> that of the slow ones in it.</p>
+<div class="arithmatex">\[
+K = s + 0.1 \times (1 - s) \qquad s' = \frac{s}{K}
+\]</div>
+<p>With one slow request in a hundred, <span class="arithmatex">\(K\)</span> is 10.9% and <span class="arithmatex">\(s'\)</span> 9.2%. This changes what two panels of the traces dashboard show.</p>
+<ul>
+<li>The requests a second are those of the kept traces, <span class="arithmatex">\(K\)</span> times the real number.</li>
+<li>The 99th percentile is that of the kept traces. Where it is above 100 ms, a share of <span class="arithmatex">\(0.01 \times K\)</span> of all requests takes longer,
+  which makes it the 99.89th percentile of all requests in this example. The percentiles of all logins come from
+  <code>nanommo_login_duration_seconds</code>, on the reliability dashboard.</li>
+</ul>
+<h3 id="reading-traces">Reading traces<a class="headerlink" href="#reading-traces" title="Permanent link">&para;</a></h3>
+<p>Explore, http://localhost:3000/explore, searches Tempo with TraceQL, shows a trace as a waterfall and
+links to the Loki lines of that trace a minute either side. Loki <code>trace_id</code> values and Prometheus exemplar dots open
+traces too.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>{ name = "hello" &amp;&amp; duration &gt; 10ms }               # the slow hellos
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>{ resource.service.name = "saver" }                 # the trades the saver took
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>{ traceDuration &gt; 100ms }                           # what the dashboard lists
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>{ status = error }                                  # what failed
+</span></code></pre></div>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>curl<span class="w"> </span>-sG<span class="w"> </span>localhost:3200/api/search<span class="w"> </span>--data-urlencode<span class="w"> </span><span class="s1">'q={ name = "hand over" }'</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>localhost:3200/api/traces/&lt;trace<span class="w"> </span>id&gt;
+</span></code></pre></div>
+<h3 id="what-the-traces-showed">What the traces showed<a class="headerlink" href="#what-the-traces-showed" title="Permanent link">&para;</a></h3>
+<p>With 100 bots, a hello took about 1 ms on the tick thread, mostly in MySQL (three statements to load the
+player, one for the guild, 0.15 to 0.25 ms each against 0.06 ms for Redis). Two changes came out of that.</p>
+<p>A connection keeps the prepared reads and runs one again in a single round trip. Preparing, running and
+closing each statement takes two.</p>
+<table data-phone="rows" data-columns="3" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">2 ms delay on MySQL</th>
+<th role="columnheader">Prepared each time</th>
+<th role="columnheader">Kept</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="2 ms delay on MySQL">A statement</td>
+<td role="cell" data-label="Prepared each time">4.7 ms</td>
+<td role="cell" data-label="Kept">2.4 ms</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="2 ms delay on MySQL">A hello</td>
+<td role="cell" data-label="Prepared each time">19 ms</td>
+<td role="cell" data-label="Kept">9.9 ms</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="2 ms delay on MySQL">A handover's 100 hellos, blocking the next instance's tick</td>
+<td role="cell" data-label="Prepared each time">1.95 s</td>
+<td role="cell" data-label="Kept">0.97 s</td>
+</tr>
+</tbody>
+</table>
+<p>A dedicated thread loads the players (<a href="../decisions/0071-mysql-and-the-logins-on-a-thread-beside-the-tick/">Decision
+71</a>). A test with MySQL behind a proxy
+that held the replies back measured the longest gap on the world's thread, on a Mac.</p>
+<table data-phone="grid" data-columns="4">
+<thead>
+<tr>
+<th>MySQL's replies</th>
+<th>Logins at once</th>
+<th>Loaded on the world's thread</th>
+<th>On the dedicated one</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 ms late</td>
+<td>1</td>
+<td>414 to 417 ms</td>
+<td>6 to 9 ms</td>
+</tr>
+<tr>
+<td>2 ms late</td>
+<td>100</td>
+<td>39 to 43 ms</td>
+<td>13 to 32 ms</td>
+</tr>
+<tr>
+<td>Not delayed</td>
+<td>100</td>
+<td>11 to 12 ms</td>
+<td>11 to 12 ms</td>
+</tr>
+</tbody>
+</table>
+<p>netem, from the Dockerfile's <code>netem</code> stage, delays MySQL's replies.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>docker<span class="w"> </span>build<span class="w"> </span>--target<span class="w"> </span>netem<span class="w"> </span>-t<span class="w"> </span>nanommo-netem<span class="w"> </span>.
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--network<span class="w"> </span>container:nanommo-mysql-1<span class="w"> </span>--cap-add<span class="w"> </span>NET_ADMIN<span class="w"> </span>--entrypoint<span class="w"> </span>tc<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span>nanommo-netem<span class="w"> </span>qdisc<span class="w"> </span>replace<span class="w"> </span>dev<span class="w"> </span>eth0<span class="w"> </span>root<span class="w"> </span>netem<span class="w"> </span>delay<span class="w"> </span>2ms
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--network<span class="w"> </span>container:nanommo-mysql-1<span class="w"> </span>--cap-add<span class="w"> </span>NET_ADMIN<span class="w"> </span>--entrypoint<span class="w"> </span>tc<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span>nanommo-netem<span class="w"> </span>qdisc<span class="w"> </span>del<span class="w"> </span>dev<span class="w"> </span>eth0<span class="w"> </span>root<span class="w">                 </span><span class="c1"># and back</span>
+</span></code></pre></div>
+<p>In production, Tempo listens on the server's localhost, and the servers reach Alloy on the Compose
+network.</p>
+<h2 id="analytics">Analytics<a class="headerlink" href="#analytics" title="Permanent link">&para;</a></h2>
+<p>Player actions (kills, drops, quests taken and finished, levels, potions, deaths) are events, rows in
+<a href="https://github.com/ClickHouse/ClickHouse">ClickHouse</a>, a column store that makes counts over
+millions of rows by a few columns fast.</p>
+<ul>
+<li>A world records events as it steps, with player, land, position and content ids (<code>Event</code>,
+  <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/server/world/units.h"><code>server/world/units.h</code></a>). Once a tick the server appends the kept kinds as JSON lines with time, world and
+  subject name to the Redis stream <code>events</code> in one round trip (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/server/telemetry/events.h"><code>server/telemetry/events.h</code></a>). The stream is
+  capped near the newest million, and the tick does not wait on ClickHouse. The stream is an
+  <a href="https://gameprogrammingpatterns.com/event-queue.html">Event Queue</a>, as Game Programming Patterns
+  describes one, between two programs.</li>
+<li>The recorder (<code>nanommo_recorder</code>), consumer group <code>recorder</code>, reads up to 10,000 at a time, inserts
+  them into the <code>events</code> table as JSONEachRow over HTTP, then acknowledges them. Unacknowledged
+  events are read first after a failure or restart, which keeps them through a ClickHouse outage.</li>
+<li>ClickHouse creates the table from <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/monitoring/clickhouse/events.sql"><code>monitoring/clickhouse/events.sql</code></a> on first start with an empty
+  <code>clickhouse</code> volume, sorted by kind and time, partitioned by month and kept a year. Later changes
+  need a separate <code>ALTER TABLE</code>.</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/monitoring/clickhouse.yaml"><code>monitoring/clickhouse.yaml</code></a> turns off the tables that ClickHouse keeps about the work it does, such as
+  <code>metric_log</code> and <code>trace_log</code>, which grew by 560 MB a day beside 105 KB of events. <code>query_log</code> stays.</li>
+<li>Grafana reads ClickHouse through a plugin. The game dashboard, http://localhost:3000/d/nanommo-game,
+  shows active players, kills a minute by monster, quests taken against done, items gained against
+  used, deaths on the Meadows map, levels reached, items crafted, fish caught and resources
+  harvested.</li>
+</ul>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build<span class="w"> </span>recorder<span class="w"> </span>grafana
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>clickhouse<span class="w"> </span>clickhouse-client<span class="w"> </span>--user<span class="w"> </span>nanommo<span class="w"> </span>--password<span class="w"> </span>nanommo<span class="w"> </span>--database<span class="w"> </span>nanommo
+</span></code></pre></div>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="k">count</span><span class="p">()</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">events</span><span class="w"> </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">kind</span><span class="p">;</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">what</span><span class="p">,</span><span class="w"> </span><span class="n">countIf</span><span class="p">(</span><span class="n">kind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'take'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">taken</span><span class="p">,</span><span class="w"> </span><span class="n">countIf</span><span class="p">(</span><span class="n">kind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'turn_in'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">done</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">events</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">kind</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'take'</span><span class="p">,</span><span class="w"> </span><span class="s1">'turn_in'</span><span class="p">)</span><span class="w"> </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">what</span><span class="p">;</span>
+</span></code></pre></div>
+<p>In production, ClickHouse listens on the server's localhost.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+  
+<footer class="docs-foot">
+  
+    <nav class="docs-pager" aria-label="Previous and next page">
+      
+        <a href="../deployment/" rel="prev">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Deployment</span>
+        </a>
+      
+      
+        <a href="../performance/" rel="next">
+          <span>Performance</span>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      
+    </nav>
+  
+  <div class="docs-links">
+    <a href="https://github.com/nanoMMO/nanoMMO/edit/main/docs/monitoring.md">Edit this page</a>
+    
+      <a class="docs-push" href="https://github.com/nanoMMO/nanoMMO">GitHub</a>
+    
+      <a href="https://discord.gg/VN4FYCXth5">Discord</a>
+    
+      <a href="https://www.reddit.com/r/nanoMMO/">Reddit</a>
+    
+      <a href="https://huggingface.co/nenuadrian">Hugging Face</a>
+    
+      <a href="https://nanommo.github.io/coverage/">Test coverage</a>
+    
+      <a href="https://www.youtube.com/playlist?list=PLJcOiy0pkaG4">The series on YouTube</a>
+    
+      <a href="https://mvgpt.nenuadrian.com">mvGPT</a>
+    
+      <a href="https://smollergraph.github.io">smollerGraph</a>
+    
+  </div>
+</footer>
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar" aria-label="Loading"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.sections", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../assets/javascripts/hello.js"></script>
+      
+        <script src="../assets/javascripts/search-key.js"></script>
+      
+        <script src="../assets/javascripts/tables.js"></script>
+      
+        <script src="../assets/javascripts/zoom.js"></script>
+      
+        <script src="../assets/javascripts/loops.js"></script>
+      
+        <script src="../assets/javascripts/fault.js"></script>
+      
+        <script src="../assets/javascripts/diagrams.js"></script>
+      
+        <script src="../assets/javascripts/math.js"></script>
+      
+        <script src="../assets/javascripts/winter.js"></script>
+      
+    
+  </body>
+</html>

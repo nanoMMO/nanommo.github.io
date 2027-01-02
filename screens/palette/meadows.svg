@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 958 730" width="958" height="730" font-family="sans-serif" fill="#ECE0C6">
+<title>Meadows</title>
+<rect width="958" height="730" rx="8" fill="#16110E"/>
+<text x="20" y="36" font-size="18" font-weight="bold">Meadows</text>
+<text x="20" y="81" font-size="14">Ground</text>
+<rect x="170" y="54" width="88" height="44" rx="3" fill="#D6C48C" stroke="#4E4036"/>
+<text x="170" y="112" font-size="11">Sand</text>
+<text x="170" y="125" font-size="10" fill="#96806A" font-family="monospace">#D6C48C</text>
+<rect x="266" y="54" width="88" height="44" rx="3" fill="#5C9244" stroke="#4E4036"/>
+<text x="266" y="112" font-size="11">Grass</text>
+<text x="266" y="125" font-size="10" fill="#96806A" font-family="monospace">#5C9244</text>
+<rect x="362" y="54" width="88" height="44" rx="3" fill="#807870" stroke="#4E4036"/>
+<text x="362" y="112" font-size="11">Rock</text>
+<text x="362" y="125" font-size="10" fill="#96806A" font-family="monospace">#807870</text>
+<rect x="458" y="54" width="88" height="44" rx="3" fill="#EEF0F5" stroke="#4E4036"/>
+<text x="458" y="112" font-size="11">Peaks</text>
+<text x="458" y="125" font-size="10" fill="#96806A" font-family="monospace">#EEF0F5</text>
+<text x="20" y="163" font-size="14">Sky, day</text>
+<rect x="170" y="136" width="88" height="44" rx="3" fill="#305278" stroke="#4E4036"/>
+<text x="170" y="194" font-size="11">Zenith</text>
+<text x="170" y="207" font-size="10" fill="#96806A" font-family="monospace">#305278</text>
+<rect x="266" y="136" width="88" height="44" rx="3" fill="#7591A3" stroke="#4E4036"/>
+<text x="266" y="194" font-size="11">Horizon</text>
+<text x="266" y="207" font-size="10" fill="#96806A" font-family="monospace">#7591A3</text>
+<rect x="362" y="136" width="88" height="44" rx="3" fill="#DBBF8C" stroke="#4E4036"/>
+<text x="362" y="194" font-size="11">Sunlight</text>
+<text x="362" y="207" font-size="10" fill="#96806A" font-family="monospace">#DBBF8C</text>
+<rect x="458" y="136" width="88" height="44" rx="3" fill="#617391" stroke="#4E4036"/>
+<text x="458" y="194" font-size="11">Ambient</text>
+<text x="458" y="207" font-size="10" fill="#96806A" font-family="monospace">#617391</text>
+<text x="20" y="245" font-size="14">Sky, dusk</text>
+<rect x="170" y="218" width="88" height="44" rx="3" fill="#2B3380" stroke="#4E4036"/>
+<text x="170" y="276" font-size="11">Zenith</text>
+<text x="170" y="289" font-size="10" fill="#96806A" font-family="monospace">#2B3380</text>
+<rect x="266" y="218" width="88" height="44" rx="3" fill="#E69970" stroke="#4E4036"/>
+<text x="266" y="276" font-size="11">Horizon</text>
+<text x="266" y="289" font-size="10" fill="#96806A" font-family="monospace">#E69970</text>
+<rect x="362" y="218" width="88" height="44" rx="3" fill="#FAC485" stroke="#4E4036"/>
+<text x="362" y="276" font-size="11">Sunlight</text>
+<text x="362" y="289" font-size="10" fill="#96806A" font-family="monospace">#FAC485</text>
+<rect x="458" y="218" width="88" height="44" rx="3" fill="#595C8A" stroke="#4E4036"/>
+<text x="458" y="276" font-size="11">Ambient</text>
+<text x="458" y="289" font-size="10" fill="#96806A" font-family="monospace">#595C8A</text>
+<text x="20" y="327" font-size="14">Sky, night</text>
+<rect x="170" y="300" width="88" height="44" rx="3" fill="#030616" stroke="#4E4036"/>
+<text x="170" y="358" font-size="11">Zenith</text>
+<text x="170" y="371" font-size="10" fill="#96806A" font-family="monospace">#030616</text>
+<rect x="266" y="300" width="88" height="44" rx="3" fill="#1F3352" stroke="#4E4036"/>
+<text x="266" y="358" font-size="11">Horizon</text>
+<text x="266" y="371" font-size="10" fill="#96806A" font-family="monospace">#1F3352</text>
+<rect x="362" y="300" width="88" height="44" rx="3" fill="#384A87" stroke="#4E4036"/>
+<text x="362" y="358" font-size="11">Sunlight</text>
+<text x="362" y="371" font-size="10" fill="#96806A" font-family="monospace">#384A87</text>
+<rect x="458" y="300" width="88" height="44" rx="3" fill="#2E3961" stroke="#4E4036"/>
+<text x="458" y="358" font-size="11">Ambient</text>
+<text x="458" y="371" font-size="10" fill="#96806A" font-family="monospace">#2E3961</text>
+<text x="20" y="409" font-size="14">Hues</text>
+<rect x="170" y="382" width="88" height="44" rx="3" fill="#FCEDC7" stroke="#4E4036"/>
+<text x="170" y="440" font-size="11">Paper</text>
+<text x="170" y="453" font-size="10" fill="#96806A" font-family="monospace">#FCEDC7</text>
+<rect x="266" y="382" width="88" height="44" rx="3" fill="#292457" stroke="#4E4036"/>
+<text x="266" y="440" font-size="11">Key</text>
+<text x="266" y="453" font-size="10" fill="#96806A" font-family="monospace">#292457</text>
+<rect x="362" y="382" width="88" height="44" rx="3" fill="#668C40" stroke="#4E4036"/>
+<text x="362" y="440" font-size="11">Ground</text>
+<text x="362" y="453" font-size="10" fill="#96806A" font-family="monospace">#668C40</text>
+<rect x="458" y="382" width="88" height="44" rx="3" fill="#E69E57" stroke="#4E4036"/>
+<text x="458" y="440" font-size="11">Earth</text>
+<text x="458" y="453" font-size="10" fill="#96806A" font-family="monospace">#E69E57</text>
+<rect x="554" y="382" width="88" height="44" rx="3" fill="#1A805C" stroke="#4E4036"/>
+<text x="554" y="440" font-size="11">Foliage</text>
+<text x="554" y="453" font-size="10" fill="#96806A" font-family="monospace">#1A805C</text>
+<rect x="650" y="382" width="88" height="44" rx="3" fill="#6147A3" stroke="#4E4036"/>
+<text x="650" y="440" font-size="11">Shadow</text>
+<text x="650" y="453" font-size="10" fill="#96806A" font-family="monospace">#6147A3</text>
+<rect x="746" y="382" width="88" height="44" rx="3" fill="#EB4C29" stroke="#4E4036"/>
+<text x="746" y="440" font-size="11">Accent</text>
+<text x="746" y="453" font-size="10" fill="#96806A" font-family="monospace">#EB4C29</text>
+<rect x="842" y="382" width="88" height="44" rx="3" fill="#1F6BCC" stroke="#4E4036"/>
+<text x="842" y="440" font-size="11">Sky</text>
+<text x="842" y="453" font-size="10" fill="#96806A" font-family="monospace">#1F6BCC</text>
+<text x="20" y="491" font-size="14">Inks, day</text>
+<rect x="170" y="464" width="88" height="44" rx="3" fill="#C9C7B5" stroke="#4E4036"/>
+<text x="170" y="522" font-size="11">Paper</text>
+<text x="170" y="535" font-size="10" fill="#96806A" font-family="monospace">#C9C7B5</text>
+<rect x="266" y="464" width="88" height="44" rx="3" fill="#292457" stroke="#4E4036"/>
+<text x="266" y="522" font-size="11">Key</text>
+<text x="266" y="535" font-size="10" fill="#96806A" font-family="monospace">#292457</text>
+<rect x="362" y="464" width="88" height="44" rx="3" fill="#4C663B" stroke="#4E4036"/>
+<text x="362" y="522" font-size="11">Ground</text>
+<text x="362" y="535" font-size="10" fill="#96806A" font-family="monospace">#4C663B</text>
+<rect x="458" y="464" width="88" height="44" rx="3" fill="#B58252" stroke="#4E4036"/>
+<text x="458" y="522" font-size="11">Earth</text>
+<text x="458" y="535" font-size="10" fill="#96806A" font-family="monospace">#B58252</text>
+<rect x="554" y="464" width="88" height="44" rx="3" fill="#1A5C4A" stroke="#4E4036"/>
+<text x="554" y="522" font-size="11">Foliage</text>
+<text x="554" y="535" font-size="10" fill="#96806A" font-family="monospace">#1A5C4A</text>
+<rect x="650" y="464" width="88" height="44" rx="3" fill="#4C3D85" stroke="#4E4036"/>
+<text x="650" y="522" font-size="11">Shadow</text>
+<text x="650" y="535" font-size="10" fill="#96806A" font-family="monospace">#4C3D85</text>
+<rect x="746" y="464" width="88" height="44" rx="3" fill="#B54229" stroke="#4E4036"/>
+<text x="746" y="522" font-size="11">Accent</text>
+<text x="746" y="535" font-size="10" fill="#96806A" font-family="monospace">#B54229</text>
+<rect x="842" y="464" width="88" height="44" rx="3" fill="#294C70" stroke="#4E4036"/>
+<text x="842" y="522" font-size="11">Sky</text>
+<text x="842" y="535" font-size="10" fill="#96806A" font-family="monospace">#294C70</text>
+<text x="20" y="573" font-size="14">Inks, dusk</text>
+<rect x="170" y="546" width="88" height="44" rx="3" fill="#E6CCB0" stroke="#4E4036"/>
+<text x="170" y="604" font-size="11">Paper</text>
+<text x="170" y="617" font-size="10" fill="#96806A" font-family="monospace">#E6CCB0</text>
+<rect x="266" y="546" width="88" height="44" rx="3" fill="#291C40" stroke="#4E4036"/>
+<text x="266" y="604" font-size="11">Key</text>
+<text x="266" y="617" font-size="10" fill="#96806A" font-family="monospace">#291C40</text>
+<rect x="362" y="546" width="88" height="44" rx="3" fill="#6B7A66" stroke="#4E4036"/>
+<text x="362" y="604" font-size="11">Ground</text>
+<text x="362" y="617" font-size="10" fill="#96806A" font-family="monospace">#6B7A66</text>
+<rect x="458" y="546" width="88" height="44" rx="3" fill="#996B63" stroke="#4E4036"/>
+<text x="458" y="604" font-size="11">Earth</text>
+<text x="458" y="617" font-size="10" fill="#96806A" font-family="monospace">#996B63</text>
+<rect x="554" y="546" width="88" height="44" rx="3" fill="#294252" stroke="#4E4036"/>
+<text x="554" y="604" font-size="11">Foliage</text>
+<text x="554" y="617" font-size="10" fill="#96806A" font-family="monospace">#294252</text>
+<rect x="650" y="546" width="88" height="44" rx="3" fill="#574785" stroke="#4E4036"/>
+<text x="650" y="604" font-size="11">Shadow</text>
+<text x="650" y="617" font-size="10" fill="#96806A" font-family="monospace">#574785</text>
+<rect x="746" y="546" width="88" height="44" rx="3" fill="#ED6642" stroke="#4E4036"/>
+<text x="746" y="604" font-size="11">Accent</text>
+<text x="746" y="617" font-size="10" fill="#96806A" font-family="monospace">#ED6642</text>
+<rect x="842" y="546" width="88" height="44" rx="3" fill="#4C458A" stroke="#4E4036"/>
+<text x="842" y="604" font-size="11">Sky</text>
+<text x="842" y="617" font-size="10" fill="#96806A" font-family="monospace">#4C458A</text>
+<text x="20" y="655" font-size="14">Inks, night</text>
+<rect x="170" y="628" width="88" height="44" rx="3" fill="#99B0CC" stroke="#4E4036"/>
+<text x="170" y="686" font-size="11">Paper</text>
+<text x="170" y="699" font-size="10" fill="#96806A" font-family="monospace">#99B0CC</text>
+<rect x="266" y="628" width="88" height="44" rx="3" fill="#0A0F26" stroke="#4E4036"/>
+<text x="266" y="686" font-size="11">Key</text>
+<text x="266" y="699" font-size="10" fill="#96806A" font-family="monospace">#0A0F26</text>
+<rect x="362" y="628" width="88" height="44" rx="3" fill="#264561" stroke="#4E4036"/>
+<text x="362" y="686" font-size="11">Ground</text>
+<text x="362" y="699" font-size="10" fill="#96806A" font-family="monospace">#264561</text>
+<rect x="458" y="628" width="88" height="44" rx="3" fill="#364269" stroke="#4E4036"/>
+<text x="458" y="686" font-size="11">Earth</text>
+<text x="458" y="699" font-size="10" fill="#96806A" font-family="monospace">#364269</text>
+<rect x="554" y="628" width="88" height="44" rx="3" fill="#142947" stroke="#4E4036"/>
+<text x="554" y="686" font-size="11">Foliage</text>
+<text x="554" y="699" font-size="10" fill="#96806A" font-family="monospace">#142947</text>
+<rect x="650" y="628" width="88" height="44" rx="3" fill="#121A3D" stroke="#4E4036"/>
+<text x="650" y="686" font-size="11">Shadow</text>
+<text x="650" y="699" font-size="10" fill="#96806A" font-family="monospace">#121A3D</text>
+<rect x="746" y="628" width="88" height="44" rx="3" fill="#FAC75C" stroke="#4E4036"/>
+<text x="746" y="686" font-size="11">Accent</text>
+<text x="746" y="699" font-size="10" fill="#96806A" font-family="monospace">#FAC75C</text>
+<rect x="842" y="628" width="88" height="44" rx="3" fill="#0F1C4C" stroke="#4E4036"/>
+<text x="842" y="686" font-size="11">Sky</text>
+<text x="842" y="699" font-size="10" fill="#96806A" font-family="monospace">#0F1C4C</text>
+</svg>

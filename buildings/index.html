@@ -1,0 +1,8309 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="An MMO built from scratch in C++, with the servers, the client and the engineering around them">
+      
+      
+      
+        <link rel="canonical" href="https://nanommo.github.io/buildings/">
+      
+      
+        <link rel="prev" href="../figures/">
+      
+      
+        <link rel="next" href="../scenery/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+  
+  <title>Buildings and streets | nanoMMO</title>
+
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/theme.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+    <meta property="og:site_name" content="nanoMMO">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Buildings and streets">
+    <meta property="og:description" content="An MMO built from scratch in C++, with the servers, the client and the engineering around them">
+    <meta property="og:url" content="https://nanommo.github.io/buildings/">
+    <meta property="og:image" content="https://nanommo.github.io/assets/share.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+  
+  <link rel="alternate" type="application/rss+xml" title="nanoMMO" href="https://nanommo.github.io/rss.xml">
+  <link rel="preload" href="../assets/fonts/AlegreyaSans-Medium.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="../assets/fonts/Cinzel-Bold.ttf" as="font" type="font/ttf" crossorigin>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#buildings-and-streets" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+<header class="md-header" data-md-component="header">
+  <div class="md-header__inner">
+    <label class="md-header__button md-icon docs-menu" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <a class="docs-brand" href=".." data-md-component="logo">
+      <img src="../assets/logo.svg" alt="" width="22" height="22">
+      <span translate="no">nanoMMO</span>
+    </a>
+    <nav class="docs-sections" aria-label="Sections" data-md-component="tabs">
+      
+        <a href="../getting-started/">Guide</a>
+      
+        <a href="../content/">Content</a>
+      
+        <a href="../client/" aria-current="true">Client</a>
+      
+        <a href="../servers/">Servers</a>
+      
+        <a href="../ai/">AI</a>
+      
+        <a href="../deployment/">Operations</a>
+      
+        <a href="../checks/">Code</a>
+      
+        <a href="../decisions/">Decisions</a>
+      
+        <a href="../api/">API</a>
+      
+      <a class="docs-elsewhere" href="https://nanommo.github.io/episodes/">Episodes</a>
+      
+        <a class="docs-elsewhere" href="../about/">About</a>
+      
+        <a class="docs-elsewhere" href="../story/">Story</a>
+      
+        <a class="docs-elsewhere" href="../book/">Book</a>
+      
+    </nav>
+    <div class="docs-tools"><a class="docs-repo" href="https://github.com/nanoMMO/nanoMMO" title="nanoMMO on GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+        <span>GitHub</span>
+      </a>
+      <label class="md-header__button md-icon docs-search-button" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+      </label>
+    
+  
+</form>
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    </div>
+  </div>
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    nanoMMO
+  </label>
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../story/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Story
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../book/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Book
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../island/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The island
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../worlds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worlds and lands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_5" id="__nav_5_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gameplay
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Gameplay
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gameplay/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../movement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Movement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../monsters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monsters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../npcs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NPCs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../combat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Combat rolls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../items/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Items
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pets-and-mounts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pets and mounts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crafting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Crafting, harvesting and fishing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../friends/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Friends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../parties/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parties
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guilds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guilds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../duels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Duels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Factions and Campus Martius
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../game-masters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Game masters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Content
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Content
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../content/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The content folder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../world/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The world file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../castles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Castles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dungeons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dungeons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../characters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Figures and the rig
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Client
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../frame/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A frame of the client
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The interface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../accessibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accessibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sound/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sound
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cinematics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cinematics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cinema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cinema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../translations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Translations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7_9" id="__nav_7_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Graphics
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Graphics
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../graphics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../figures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Figures and moves
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Buildings and streets
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Buildings and streets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#buildings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Buildings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Buildings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fountains" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fountains
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clockwork-figures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clockwork figures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-towns-wall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The town's wall
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#houses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Houses
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lamps-and-signs-in-the-wind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lamps and signs in the wind
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rooms-behind-the-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rooms behind the windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#furniture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Furniture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#doors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Doors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#streets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Streets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-crossing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A crossing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-magic-of-a-gate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The magic of a gate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#towers-of-campus-martius" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Towers of Campus Martius
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bridges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bridges
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fire" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fire
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lamplight" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lamplight
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-camera-in-town" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The camera in town
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-gives-way-to-the-camera" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What gives way to the camera
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scenery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grass, plants and islands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sky/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sky and weather
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../art-styles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Art style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../shaders/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shaders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_10" id="__nav_7_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Where it runs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Where it runs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    In a browser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../phones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../headless/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a window
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Servers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../networking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Networking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../accounts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accounts, logins and TLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../anti-cheat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anti-cheat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../saving/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saving and migrations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../website/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    AI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai/storyteller/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The storyteller
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai/reinforcement-learning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reinforcement learning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai/models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trained models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai/spiders/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spiders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents in the world
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monitoring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarking and profiling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../measurements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measurements behind decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reliability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reliability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_10_7" id="__nav_10_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Postmortems
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Postmortems
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../postmortems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../postmortems/2026-11-18-a-redis-pause-dropped-everyone-in-ember/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Redis pause on 2026-11-18 dropped everyone in Ember, and the tick SLO said one tick was missed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Code
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Style and checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Patterns in the code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../algorithms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Algorithms in the code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Debugging with gdb
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versions and dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_12_2" id="__nav_12_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Language, build and releases
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_12_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Language, build and releases
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0001-cpp-for-the-servers-and-the-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. C++20 for the servers and the client
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0004-build-test-and-check-in-docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Build, test and check in Docker, on every push
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0005-the-history-is-the-curriculum/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. The repository's history is the curriculum
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0020-one-version-for-the-whole-game/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    20. One version for the whole game, and the login server's rule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0026-cpp23-for-the-servers-and-the-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    26. C++23 for the servers and the client, with each build named in a preset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0056-debug-with-gdb-in-linux-containers-on-a-debug-build-of-its-own/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    56. Debug with gdb in Linux containers, on a separate debug build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0062-a-version-tag-builds-the-release-on-github-actions-with-the-servers-as-images-for-amd64-and-arm64/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    62. A version tag builds the release on GitHub Actions, with the servers as images for amd64 and arm64
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0065-the-api-reference-is-made-from-the-headers-into-the-docs-site-by-a-generator-of-our-own/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    65. The API reference is made from the headers into the docs site, by a custom generator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_12_3" id="__nav_12_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The servers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_12_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The servers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0002-an-authoritative-server-at-a-fixed-tick/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. An authoritative server, at a fixed tick
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0008-one-thread-for-the-world/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. One thread for the world, on Asio's event loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0017-send-each-player-what-is-near-them/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    17. Send each player what's near them, by cells
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0018-find-the-worlds-through-consul/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    18. Find the worlds through Consul
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0031-a-character-is-leased-to-one-instance-at-a-time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    31. A character is leased to one instance at a time
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0037-the-server-owns-the-sky/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    37. The server owns the sky
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0051-monsters-think-once-a-second-far-from-every-player-and-look-for-players-in-the-cells-round-them/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    51. Monsters think once a second far from every player, and look for players in the cells round them
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0053-campus-martiuss-standards-bosses-are-entt-entities-with-the-monsters-ids/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    53. Campus Martius's standards' bosses are EnTT entities, with the monsters' ids
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_12_4" id="__nav_12_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Networking
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_12_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Networking
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0003-protobuf-as-the-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Protobuf as the contract between the client and the servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0012-tcp-for-inputs-udp-for-worlds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. TCP for inputs and messages, UDP for the worlds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0022-numbered-inputs-and-client-side-prediction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22. Numbered inputs, and client-side prediction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0023-draw-everyone-else-in-the-past/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    23. Draw everyone else 100 milliseconds in the past
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0024-leave-out-what-has-not-changed/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    24. Leave out of each world what hasn't changed, by the pieces' hashes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0032-the-browser-reaches-the-servers-through-a-gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    32. A browser reaches the servers through a WebSocket gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0046-the-servers-send-their-sentences-as-their-english-and-args-for-the-client-to-translate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    46. The servers send their sentences as their English and args, which the client translates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0052-each-clients-world-takes-its-nearest-first-under-a-budget-of-bytes-a-tick/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    52. Each client's world takes the nearest first, under a budget of bytes a tick
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0066-a-units-place-goes-apart-and-a-world-is-its-changes-alone/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    66. A unit's place goes apart from the rest of it, and a world is the changes alone
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0067-a-place-has-a-storey-and-a-step-finds-the-floor-it-lands-on/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    67. A place has a storey, and a step finds the floor it lands on
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0069-loot-lies-on-the-ground-in-the-worlds-memory-and-goes-to-clients-over-tls-when-it-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    69. Loot lies on the ground in the world's memory, and goes to clients over TLS when it changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0070-a-structure-brings-its-own-floors-and-a-land-holds-several/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    70. A structure brings floors with it, and a land holds several
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0073-the-instances-of-a-world-share-their-chat-through-a-redis-stream/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    73. The instances of a world share their chat through a Redis stream
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_12_5" id="__nav_12_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saving
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_12_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Saving
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0010-mysql-as-the-source-of-truth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. MySQL as the source of truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0013-save-players-through-redis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Save the players through Redis, and a saver that takes them to MySQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0015-migrations-with-flyway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. Change the tables with Flyway's migrations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0021-guilds-in-mysql-transactions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    21. Guild changes as MySQL transactions, and invitations in Redis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0027-gold-in-the-bag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    27. Gold in the bag's message, with the same revision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0028-a-trade-is-checked-against-the-bags-and-saved-as-one/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    28. A trade is checked against the bags, and saved as one
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0071-mysql-and-the-logins-on-a-thread-beside-the-tick/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    71. MySQL and the logins run on a thread beside the tick
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0074-gold-for-a-guilds-bank-travels-in-the-bag-until-mysql-has-it/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    74. Gold for a guild's bank travels in the bag until MySQL has it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_12_6" id="__nav_12_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accounts and security
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_12_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Accounts and security
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0011-a-login-server-of-its-own/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. A separate login server, with Argon2id and one-time tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0014-tls-with-an-authority-of-our-own/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. TLS 1.3 between the clients and the servers, with a private certificate authority
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0025-the-server-checks-what-a-client-asks-for/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    25. The server checks what a client asks for, and a red-team client tries it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0063-a-downloaded-client-asks-for-its-server-and-trusts-a-servers-authority-once-its-player-has-compared-its-fingerprint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    63. A downloaded client asks for a server, and trusts the server's authority once the player has compared the fingerprint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0075-a-downloaded-client-starts-at-our-server-and-ships-its-authority/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    75. A downloaded client starts at our server and ships the server's authority
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_12_7" id="__nav_12_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The client
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_12_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The client
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0006-draw-the-client-with-vulkan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Draw the client with Vulkan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0007-draw-the-client-with-raylib-and-imgui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Draw the client with raylib, and the interface with Dear ImGui
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0029-the-client-in-a-browser-with-emscripten/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    29. The client in a browser, with Emscripten and WebGL 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0030-offline-the-client-runs-the-worlds-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    30. Offline, the client runs the world's rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0044-looks-are-chosen-once-and-names-show-over-whoever-is-pointed-at-or-picked/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    44. Looks are chosen once, as places in the content's lists, and names show over figures that are pointed at or picked
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0045-translate-the-client-with-gettext-po-files-at-display-and-keep-the-content-english/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    45. The client translates with gettext's PO files, as it shows each string, and the content stays English
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0057-phones-play-the-browsers-client-with-a-floating-stick-taps-and-an-attack-button/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    57. Phones play the browser's client with a floating stick, taps and an attack button
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0058-phones-lay-the-hud-out-in-landscape-and-type-through-the-pages-own-text-field/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    58. Phones lay the HUD out in landscape, and type through the page's text field
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0059-the-android-client-is-the-desktop-client-built-with-the-ndk-in-an-apk-made-without-gradle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    59. The Android client is the desktop client built with the NDK, in an APK made without Gradle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0060-on-android-text-fields-type-through-a-bar-the-client-draws-with-the-keyboard-asked-for-over-jni/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    60. On Android, text fields type through a bar the client draws, with the keyboard asked for over JNI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0061-the-iphone-app-is-the-browsers-client-in-a-wkwebview-from-a-scheme-of-the-apps-own/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    61. The iPhone app is the browser's client in a WKWebView, from a custom URL scheme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0064-the-spider-walks-with-a-policy-trained-by-ppo-in-mujoco-with-hne-and-run-without-libtorch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    64. The spider walks with a policy trained by PPO in MuJoCo, with HNE, and run without LibTorch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0068-pieces-that-fall-off-monsters-are-rigid-bodies-in-jolt-physics-which-the-client-runs-for-show/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    68. Pieces that fall off monsters are rigid bodies in Jolt Physics, which the client runs for show
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_12_8" id="__nav_12_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gameplay and content
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_12_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Gameplay and content
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0019-content-as-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19. Content as data, in protobuf's text format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0033-players-fight-each-other-in-duels-that-end-at-one-health/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    33. Players fight each other in duels, which end at one health
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0034-duel-blows-are-checked-where-the-attacker-saw-the-target/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    34. Duel blows are checked where the attacker saw the target, up to 200 milliseconds back
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0035-a-monsters-skill-lands-where-it-was-aimed/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    35. A monster's skill lands where it was aimed, after a telegraph players can step out of
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0036-a-boss-fights-who-hurt-it-most-and-shares-its-death/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    36. A boss fights the player that hurt it most, and the death counts for all players that took 5% of the boss's health
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0040-check-the-content-as-a-graph-with-smollergraph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    40. Check the content as a graph, with smollerGraph, in the tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0041-guilds-at-war-hurt-each-other-anywhere/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    41. Guilds at war hurt each other anywhere, for half an hour, and count their kills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0042-a-war-kill-counts-once-and-nobody-leaves-a-war/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    42. A war kill counts once, a victim scores once every five minutes, and nobody leaves a war
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0043-craft-from-the-bag-without-a-station-and-a-recipe-needs-all-it-takes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    43. Craft from the bag, without a station, and a recipe needs all it takes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0047-a-faction-is-sworn-to-once-at-its-herald-and-means-nothing-in-a-fight-yet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    47. A faction is sworn to once, at the herald, guilds have none, and it means nothing in a fight yet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0048-campus-martius-is-its-worlds-instance-with-one-land-open-on-a-schedule/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    48. Campus Martius is an instance of the world, with one land, open on a schedule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0049-players-go-to-campus-martius-by-their-herald-are-saved-by-them-and-sent-home-as-it-closes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    49. Players go to Campus Martius by their herald, with a Move, are saved by them, and are sent home as it closes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0050-factions-are-enemies-in-campus-martius-alone-and-its-kills-are-kept-in-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    50. Factions are enemies in Campus Martius alone, and the kills there are kept in memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0054-a-standard-goes-to-the-faction-that-hurt-its-boss-most-and-a-guardian-holds-it-for-them/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    54. A standard goes to the faction that hurt the boss most, and a guardian holds it for them
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0055-towers-fall-to-the-faction-that-hurt-them-most-and-the-board-ranks-by-a-score/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    55. Towers fall to the faction that hurt them most, and the board ranks by a score
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0072-resource-nodes-come-from-the-seed-and-the-server-sends-those-that-are-gone/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    72. Resource nodes come from the seed of the land, and the server sends those that are gone
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0076-the-guardian-of-a-standard-sends-out-small-guardians-for-its-faction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    76. The guardian of a standard sends out small guardians for the faction that holds it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_12_9" id="__nav_12_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment and monitoring
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_12_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deployment and monitoring
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0009-prometheus-grafana-and-loki/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Metrics, logs and alerts with Prometheus, Grafana and Loki
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0016-deploy-with-compose-to-one-server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16. Deploy with Compose to one server, and hand the players over
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0038-trace-requests-with-a-tracer-of-our-own/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    38. Trace requests with a custom tracer in the formats of OpenTelemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0039-objectives-with-error-budgets-and-chaos-in-staging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    39. Objectives with error budgets, and chaos experiments in staging, never in production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_13_2" id="__nav_13_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Common
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Common
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/content/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Content
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/logging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/terrain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terrain and paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_13_3" id="__nav_13_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Servers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/world/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The world
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/world-server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The world server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/login/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logins and accounts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/saving/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saving
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics, traces and events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_13_4" id="__nav_13_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Client
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/client-frame/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A frame of the client
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/client-world/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The client's world
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/rendering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rendering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/cinematics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cinematics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/scenery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scenery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/figures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Figures and fx
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sound/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sound
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/interface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The interface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/translations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Translations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/platform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Windows, browsers and phones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_13_5" id="__nav_13_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/cheat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The cheat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/cinema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cinema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_13_6" id="__nav_13_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machine learning
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Machine learning
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/reinforcement-learning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reinforcement learning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+    <li class="md-nav__item docs-nav-extra docs-nav-extra--first">
+      <a class="md-nav__link" href="https://nanommo.github.io/episodes/">Episodes</a>
+    </li>
+    <li class="md-nav__item docs-nav-extra">
+      <a class="md-nav__link" href="../coverage/">Coverage</a>
+    </li>
+    <li class="md-nav__item docs-nav-extra">
+      <a class="md-nav__link" href="https://github.com/nanoMMO/nanoMMO">GitHub repository</a>
+    </li>
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#buildings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Buildings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Buildings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fountains" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fountains
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clockwork-figures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clockwork figures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-towns-wall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The town's wall
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#houses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Houses
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lamps-and-signs-in-the-wind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lamps and signs in the wind
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rooms-behind-the-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rooms behind the windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#furniture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Furniture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#doors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Doors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#streets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Streets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-crossing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A crossing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-magic-of-a-gate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The magic of a gate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#towers-of-campus-martius" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Towers of Campus Martius
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bridges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bridges
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fire" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fire
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lamplight" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lamplight
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-camera-in-town" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The camera in town
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-gives-way-to-the-camera" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What gives way to the camera
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+                  
+
+
+  
+  
+
+
+<h1 id="buildings-and-streets">Buildings and streets<a class="headerlink" href="#buildings-and-streets" title="Permanent link">&para;</a></h1>
+<p>The towns are built from data by code, a house and a street at a time. <a href="../castles/">Castles</a> have a page to
+themselves.</p>
+<h2 id="buildings">Buildings<a class="headerlink" href="#buildings" title="Permanent link">&para;</a></h2>
+<p>A town's buildings and stone wall are built in code from the numbers and colours of the town in
+<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/data/world.txtpb"><code>data/world.txtpb</code></a> (<a href="../world/#town-buildings">Town buildings</a>), in the flat-shaded low-poly style of
+the trees and the palisade. <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/shapes.cc"><code>client/scenery/shapes.cc</code></a> has the pieces they share, such as a block, a
+frustum between two outlines of as many corners, a bar between two points and a cone, each turned
+by a building's frame, with x across the front, y up and z out of it.</p>
+<ul>
+<li><code>PlaceBuildings</code> stands each building on the ground. The floor is the highest ground under the
+  footprint, and the footings reach down past the lowest, so that a house on a slope stands on a
+  plinth of stone. A gatehouse at a way in stands on the street where the wall crosses the way.</li>
+<li>Stone comes in courses, a block or a ring's face at a time, each a little lighter or darker by a
+  hash of the place, which reads as masonry from near and as one surface from afar.</li>
+<li>Wood has the alpha 254, which gives it the world shader's grain, as the palisade's logs have.
+  Windows and arrow slits have the alpha 251 (<code>kLamplit</code>), and the shader mixes them towards a warm
+  lamp's light as night falls, from the atmosphere's <code>lamplight</code>, which <code>Paint</code> raises from 0.45 by day
+  to 1 at night, and to 0.8 in a storm. The windows of houses are openings with <a href="#rooms-behind-the-windows">rooms</a> behind
+  them. <code>WindowLights</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/ground_map.h"><code>client/scenery/ground_map.h</code></a>) finds the panes of each window in a chunk's
+  mesh by that alpha and puts one warm point light 0.9 m outside of it, which lights the street in
+  front of a house at night.</li>
+<li>A planted fir and a wild one are drawn by <code>AddFir</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/firs.cc"><code>client/scenery/firs.cc</code></a>), a trunk and tiers
+  of drooping boughs, and a planted broad-leaved tree by <code>GrowTree</code>, as a wild one is.
+  <code>AddDecorations</code> hangs what a building wears where <code>AddFir</code> says the boughs are, or on the highest
+  of a building's faces over the middle. A fir's bulbs have the alpha 250 and a star 249, which the
+  shader draws in their colour, brighter as <code>lamplight</code> rises, and the bulbs twinkle by the
+  renderer's <code>clock</code>, out of step with one another, from a hash of the last bits of their colours,
+  which <code>AddBulb</code> nudges from one bulb to the next. At night a fir that wears lights also casts a
+  warm light round it (<code>TreeLights</code>), which is among the town's <a href="#lamplight">lamplight</a>.</li>
+<li>What stands still goes into the chunk it stands in, with the ground and the trees, which draws it
+  in the chunk's one draw call, culls it with the chunk and casts a shadow of it into the shadow map.
+  The ground round each building's foot is marked bare earth.</li>
+<li>A windmill's sails, the cloth of the flags and of the watchtowers' pennants, and the hands of a clock
+  tower, which tell the land's time of day, move (<code>Movers</code>), in a mesh that <code>Renderer::Animate</code> fills again each frame. The sails turn at the windmill's
+  <code>turns</code>, faster in a stronger wind. The cloth is a grid that flies out the way the wind blows,
+  easing round over a few seconds, ripples in a wave from the pole to the free end, faster in a
+  stronger wind, and hangs down the pole in a calm. The flag of a faction hangs from a bar and swings
+  away from the pole. A pennant narrows to the tip, and a flag's end
+  is cut into tails. Smoke rises from the chimneys in soft sprites that swell, drift downwind and
+  fade (<code>DrawChimneys</code>).</li>
+</ul>
+<h3 id="fountains">Fountains<a class="headerlink" href="#fountains" title="Permanent link">&para;</a></h3>
+<p><code>BuildFountain</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/fountain.cc"><code>client/scenery/fountain.cc</code></a>) builds a town's fountain into the chunk it stands in, with a basin of
+coursed blocks, a coping, a tiled bottom with coins on it, a turned stem, scalloped bowls and moss, which grows thickest
+where the water runs. The heron's lantern is lit at night with the windows.</p>
+<ul>
+<li><code>WaterOf</code> gives the surfaces (<code>Pool</code>) and the sheets of falling water (<code>Spill</code>), which <code>Spills</code>
+  (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/spills.h"><code>client/scenery/spills.h</code></a>) draws as one mesh with <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/spill.frag"><code>spill.frag</code></a>.</li>
+<li>A sheet leaves the lip at <code>kSpillSpeed</code> in the curve of a falling stream, narrows on the way down and is torn into
+  strands. A pool takes rings from where the sheets land, and is clear enough elsewhere to show the tiles and coins in it.</li>
+<li>In a land with inks the water is in two tones of the ink that the sea takes at that hour, with long strokes of bare paper
+  that move down with the water and thin arcs that spread over the pools. Lamps and lit windows color the strokes at
+  night. The sheets are opaque there and write depth, while a land without inks blends them over what is behind.</li>
+<li><a href="../api/scenery/#spills-draw"><code>Spills::Draw</code></a> lowers the frame's alpha by how much the water hides, which keeps the outlines off it.</li>
+</ul>
+<h3 id="clockwork-figures">Clockwork figures<a class="headerlink" href="#clockwork-figures" title="Permanent link">&para;</a></h3>
+<p><code>Automatons</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/automatons.h"><code>client/scenery/automatons.h</code></a>) draws the figures of <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/data/automatons.txtpb"><code>data/automatons.txtpb</code></a> that a town or a castle places
+(<a href="../world/#automatons">Automatons</a>), through the same <code>Instances</code> calls as the players and monsters.</p>
+<p><img alt="A clockwork violinist plays in the square for Elaine and Nimue" src="../screens/automatons.webp" /></p>
+<ul>
+<li><code>CueAt</code> turns the time since the program started into an act, a clockwork time that runs at the rate of the act in
+  steps, and the weight of the act before while the two blend.</li>
+<li><a href="../api/figures/#rigging-pose"><code>Rigging::Pose</code></a> poses the players' rig with the moves of the act, the same as for a skill, and turns the joints that spin.
+  The hands are held on the bow, the broom or a pawn by the inverse kinematics of the skills' <code>tracks</code>.</li>
+<li>A figure is one mesh, in which a piece is rigid on a single joint and what stands still, such as the plinth and the chess
+  table, is on bone 0. The matrices are uploaded when the clockwork has moved, which it does up to 70 m from the camera, and
+  a figure is drawn up to 140 m away.</li>
+<li>The programs start and repeat by the time since the Unix epoch, which the client passes to <a href="../api/rendering/#renderer-set-wall-clock"><code>Renderer::set_wall_clock</code></a>. All
+  clients show the same bow stroke at the same time, as far as their clocks agree.</li>
+<li><a href="../api/rendering/#renderer-playing"><code>Renderer::playing</code></a> tells the sounds which loops play, where and how far into them the figures are.</li>
+</ul>
+<h3 id="the-towns-wall">The town's wall<a class="headerlink" href="#the-towns-wall" title="Permanent link">&para;</a></h3>
+<p><code>StoneWall</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/stone_wall.cc"><code>client/scenery/stone_wall.cc</code></a>) builds a town's wall from the numbers in the town's entry as the land
+loads, in pieces of 2 m that go into the chunks they stand in. The collision, the camera's boxes along it
+and the maps come from the terrain's outline of the wall alone, which the relief stays within half a meter of.</p>
+<table data-phone="rows" data-columns="3" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Part</th>
+<th role="columnheader">Where</th>
+<th role="columnheader">What it does</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Part">The line</td>
+<td role="cell" data-label="Where"><code>WallLine</code>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/wall_line.h"><code>client/scenery/wall_line.h</code></a></td>
+<td role="cell" data-label="What it does">Holds the center line of the wall, the normal and the ground under it at steps of 0.1 m, by the distance along the wall, and the runs between the gates</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Part">The faces</td>
+<td role="cell" data-label="Where"><code>WallShape</code>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/wall_line.h"><code>client/scenery/wall_line.h</code></a></td>
+<td role="cell" data-label="What it does">Gives the edges of the courses, how the wall narrows toward the top, where courses have fallen, and the buttresses</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Part">The stones</td>
+<td role="cell" data-label="Where"><code>Mason</code>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/stone_wall.cc"><code>client/scenery/stone_wall.cc</code></a></td>
+<td role="cell" data-label="What it does">Lays the blocks, the boulders at the foot, the slabs and merlons on top, buttresses, spouts and the piers at the gates over a core of mortar</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Part">The ivy</td>
+<td role="cell" data-label="Where"><code>GrowCreepers</code>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/creepers.h"><code>client/scenery/creepers.h</code></a></td>
+<td role="cell" data-label="What it does">Covers stretches of the wall with leaves, from the foot up</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Part">The plants in the joints</td>
+<td role="cell" data-label="Where"><code>GrowTuft</code>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/creepers.h"><code>client/scenery/creepers.h</code></a></td>
+<td role="cell" data-label="What it does">Grows grass, ferns and flowers in joints and in the holes of fallen blocks</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Part">The moss</td>
+<td role="cell" data-label="Where"><code>BlendWall</code>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/stone_wall.h"><code>client/scenery/stone_wall.h</code></a></td>
+<td role="cell" data-label="What it does">Has the ground climb the foot, as it climbs a trunk, and turn into moss above it</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Part">The plants along the foot</td>
+<td role="cell" data-label="Where"><code>PlaceVerges</code>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/undergrowth.h"><code>client/scenery/undergrowth.h</code></a></td>
+<td role="cell" data-label="What it does">Adds the wall's <code>verges</code> to the undergrowth</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The courses follow the ground along the wall's line, evened out over a few meters, and low courses
+  are the tallest. Noise moves an edge of a course up and down along the wall, a thick course is laid as two
+  thin ones in places, and joints keep 11 cm from the ones under them.</li>
+<li>A block is an outline of four corners moved at random, with a chipped corner in some, and a front that
+  stands up to 6 cm proud of the face or 1 cm behind it, with a bevel round it. The bevels on top are lighter
+  than those below, which draws the relief without a texture.</li>
+<li>The leaves of the ivy lie over one another in clumps of about 0.6 m. A clump bulges by up to 15 cm, and
+  the leaves in it take the normals of the bulge, which gives the styles one shape to shade in place of each leaf.</li>
+<li>Behind the leaves lies a layer in a darker green, in squares of 0.3 m. Where it ends, dark leaves take the
+  place of the squares (<code>AddFringe</code>), since a straight edge would look like a sheet on the wall.</li>
+<li>A leaf is two triangles, one for the lobes at the sides and one for the tip.</li>
+<li>A leaf has the alpha 248 (<code>kCreeping</code>), which the world shader reads as the surface <code>kCreeper</code>. It is lit
+  by the sun and shaded by what stands in front of the wall, while the reads of the shadow map start 0.2 m
+  off the wall, which leaves out the shadows of the leaves on one another. The print draws it in the
+  ink of the foliage, and the styles with lines draw none inside a clump. That ink is about 2.5 times as bright
+  as the color of a leaf, and a lamp shows the leaf that much brighter too (<code>kLampOnIvy</code> in <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/flat.glsl"><code>flat.glsl</code></a>).</li>
+<li>The wind moves the leaves on the wall by about a centimeter and the ends of hanging stems by up to 6 cm.</li>
+<li>The grass grows up to the stones, and stands taller beside them as it does beside a trunk.</li>
+<li>The two faces of the wall lie apart in the mesh of a chunk, in pieces 2 m long that <code>TakeFaces</code> splits off. The
+  renderer leaves out the pieces that the wall hides from the camera, and in the shadow map those it hides from the
+  sun (<code>BehindWall</code>). That is 30 to 45% of the triangles of the wall in view.</li>
+</ul>
+<h3 id="houses">Houses<a class="headerlink" href="#houses" title="Permanent link">&para;</a></h3>
+<p><code>HouseBuilder</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/houses.cc"><code>client/scenery/houses.cc</code></a>) builds a house from the numbers in the house entry with a
+<code>Carpenter</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/carpentry.cc"><code>client/scenery/carpentry.cc</code></a>), which measures in the house's meters and moves each
+corner as the house leans, bends and twists with the height. What touches the ground stays on the
+footprint, and a test holds the walls to it up to a player's head. The quirks roll from the house's
+<code>seed</code> with integer hashes, which come out alike on each machine.</p>
+<p>The two divide the work as the <a href="https://www.geeksforgeeks.org/system-design/builder-design-pattern/">Builder</a>
+pattern does. <code>Carpenter</code> has the steps, such as walls, timbers and windows, which add their faces to
+the <code>BuiltParts</code>, and <code>HouseBuilder</code> is the director that calls them in order, from the footings to the
+roof. The lamps and the props of a street are made with the same <code>Carpenter</code>
+(<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/street.cc"><code>client/scenery/street.cc</code></a>).</p>
+<ul>
+<li>Each floor over the ground floor stands a few degrees out of line with the one under it and juts out
+  on brackets. The walls are panels about a meter across, for the bend to show, under timbers in one of
+  six patterns or plaster with quoins. The ground floor is laid in stones with an arch round the door.</li>
+<li><code>RoofShape</code> gives the height of a roof at each place in plan, with the ridge hanging in the middle and
+  the eaves sweeping out. <code>AddRoof</code> lays courses of tiles over it, <code>AddDormer</code> and <code>AddChimney</code> cut into
+  it, and <code>AddGables</code> closes the walls up to the underside.</li>
+<li>Where the town has <code>snow</code>, it lies longest under the ridge and slides off the eaves in ragged edges, by
+  a noise over each slope. Sills, signs, lamps and carts wear a cap of it, icicles hang from the eaves,
+  and <code>DriftSnow</code> heaps it on the ground along the walls that face away from the sun.</li>
+<li><code>BuiltParts</code> keeps what a building is made of in three lists. The <code>solid</code> ones, such as walls, roofs
+  and chimneys, are closed, which a test checks edge by edge, and cast shadows. The <code>trim</code>, such as
+  the fronts of timbers, shows from afar without casting a shadow. The <code>fine</code> ones, such as tiles,
+  panes, stones, cobbles and the sides of timbers, are drawn in squares of 16 m within 46 m of the
+  camera, or 24 m on a phone and in a browser.</li>
+<li>Two more lists hold the <code>inside</code> of the rooms and the <code>glass</code> before them, which are drawn in the same
+  squares as the <code>fine</code> pieces. An outer wall and the inner face of it close together, which the test of the edges
+  checks as well.</li>
+<li><code>LandScene::DrawChunks</code> goes through the pieces from the nearest on, with what lies on a wall before the wall,
+  which lets the GPU skip what they hide.</li>
+</ul>
+<h3 id="lamps-and-signs-in-the-wind">Lamps and signs in the wind<a class="headerlink" href="#lamps-and-signs-in-the-wind" title="Permanent link">&para;</a></h3>
+<p>What hangs from a hook is a <code>Hung</code> in the <code>BuiltParts</code>, with the place of the hook and the way along which it
+stays still. That covers the shop signs, the lamps over doors and on the walls of passages, and the lanterns on
+arms along the roads, on the bridges and at the fountain. Lamps on posts stand still. A passage has lamps at
+both walls (<code>LightPassage</code> in <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/houses.cc"><code>client/scenery/houses.cc</code></a>), since the camera follows a player through the middle.</p>
+<p><img alt="A lamp on the wall of a gate, swinging in the wind" src="../screens/lamp.webp" /></p>
+<p>They sway on the GPU, as the strings of lights do. <a href="../api/rendering/#triangles-sway"><code>Triangles::Sway</code></a> writes how far the wind moves a corner
+into the vertex, which grows with the depth under the hook, by 0.2 m a meter for a lamp and 0.18 m for a sign.
+<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/sway.glsl"><code>sway.glsl</code></a> scales it by two sines with a phase that depends on the place, so that neighbors swing out of step, and
+by a strength from 0.35 in still air to 0.95 in a gale (<a href="../api/rendering/#renderer-swing"><code>Renderer::Swing</code></a>). The light on the ground stays
+where it is, since the land is lit as it loads.</p>
+<h3 id="rooms-behind-the-windows">Rooms behind the windows<a class="headerlink" href="#rooms-behind-the-windows" title="Permanent link">&para;</a></h3>
+<p>Each storey of a house is a room with a floor of boards, plastered walls and beams under the ceiling, and it
+holds one or two lamps in the style of the lanterns outside. The attics, the dormers and the bays have a lamp
+or a niche behind their windows, and so has the shaft of the clock tower. The seed leaves some of the upper
+rooms dark, while the ground floor is always lit, since players walk into it.</p>
+<p><img alt="A door that opens for a player at night, the same house from inside with the front wall left out, a shop window with the room behind it, and a room by day" src="../screens/houses.webp" /></p>
+<p><code>RoomShell</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/room_walls.cc"><code>client/scenery/room_walls.cc</code></a>) builds the walls of a room from the same <code>WallOpening</code>s that the
+outer walls are cut with. A <code>WallSheet</code> is the outer or the inner face of a wall with the openings left out,
+and the reveals between the two close the wall round a window. The lead and the bars of a window stand in the
+opening, with a pane behind them. The upright bars of an arched window end at the arch, and one goes across where
+the arch begins.</p>
+<p><img alt="A stone house in Kindlewick with an arched window beside the door" src="../screens/arched-window.webp" /></p>
+<table data-phone="rows" data-columns="2" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Distance from the camera</th>
+<th role="columnheader">Window</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Distance from the camera">Up to 16 m</td>
+<td role="cell" data-label="Window">Glass at 30% opacity, with the room behind it</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Distance from the camera">16 to 37 m</td>
+<td role="cell" data-label="Window">The glass grows opaque until it looks as it does from afar</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Distance from the camera">From 37 m on</td>
+<td role="cell" data-label="Window">The pane alone, dark by day and glowing at night</td>
+</tr>
+</tbody>
+</table>
+<p>A phone and a browser have about half of these distances, as they have for the <code>fine</code> pieces.
+<a href="../api/rendering/#landscene-drawglass"><code>LandScene::DrawGlass</code></a> draws the near panes after what's solid, square by square from the far to the near.</p>
+<p>The lamps in the rooms burn by day too, at half of their strength at night (<code>kIndoors</code> in <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/world.frag"><code>world.frag</code></a>).
+<a href="#lamplight">Lamplight</a> marks what's indoors with a share of light below 0, which also keeps the low sun, the
+wet of the rain and the grit of the ground (<code>FlatGround</code> in <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/flat.glsl"><code>flat.glsl</code></a>) off the walls and the floor of a room.</p>
+<h3 id="furniture">Furniture<a class="headerlink" href="#furniture" title="Permanent link">&para;</a></h3>
+<p>All rooms with windows are furnished, on the ground floor and upstairs. The ground floor of a house with a trade is
+set by the <code>sign</code> in the content, and the seed of the house picks one of several uses (<code>HomeOf</code>) for the other rooms.</p>
+<p><img alt="Six rooms of Kindlewick in the evening, with the hearth of the inn, walls of books and beds under quilts" src="../screens/furniture.webp" /></p>
+<table data-phone="pair" data-columns="2">
+<thead>
+<tr>
+<th><code>sign</code></th>
+<th>What stands in the room</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TRADE_BOOK</code></td>
+<td>Shelves of books along three walls, a table with piles of books and an open one, a bench</td>
+</tr>
+<tr>
+<td><code>TRADE_SWORD</code></td>
+<td>Racks with swords under shields, a counter, a chest</td>
+</tr>
+<tr>
+<td><code>TRADE_POTION</code></td>
+<td>A hearth with a kettle, shelves of bottles, a counter</td>
+</tr>
+<tr>
+<td><code>TRADE_TANKARD</code></td>
+<td>A hearth, a bar with mugs between barrels, tables with stools</td>
+</tr>
+<tr>
+<td><code>TRADE_SACK</code></td>
+<td>Shelves of jars and plates, a counter, barrels and sacks</td>
+</tr>
+<tr>
+<td><code>TRADE_LOAF</code></td>
+<td>A hearth, shelves and a counter with loaves, sacks of flour</td>
+</tr>
+<tr>
+<td><code>TRADE_FISH</code></td>
+<td>Counters with fish, barrels</td>
+</tr>
+<tr>
+<td><code>TRADE_BOOT</code></td>
+<td>Shelves of boots, a table with stools, a chest</td>
+</tr>
+<tr>
+<td><code>TRADE_HAMMER</code></td>
+<td>A forge, an anvil on a stump, a rack of hammers</td>
+</tr>
+</tbody>
+</table>
+<table data-phone="rows" data-columns="3" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Home</th>
+<th role="columnheader">Storey</th>
+<th role="columnheader">What stands in the room</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Home">Cottage</td>
+<td role="cell" data-label="Storey">Ground</td>
+<td role="cell" data-label="What stands in the room">A hearth, a bed under a quilt, a wardrobe, a table</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Home">Kitchen</td>
+<td role="cell" data-label="Storey">Ground</td>
+<td role="cell" data-label="What stands in the room">A hearth with a kettle, a dresser with plates, a table, barrels</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Home">Parlor</td>
+<td role="cell" data-label="Storey">Ground</td>
+<td role="cell" data-label="What stands in the room">A hearth, a dresser, a table, a bench with a cushion</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Home">Garden room</td>
+<td role="cell" data-label="Storey">Ground</td>
+<td role="cell" data-label="What stands in the room">A hearth, a table, pots of plants on the floor and the shelves</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Home">Study</td>
+<td role="cell" data-label="Storey">Both</td>
+<td role="cell" data-label="What stands in the room">Shelves of books, a desk with a chair</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Home">Weaver</td>
+<td role="cell" data-label="Storey">Both</td>
+<td role="cell" data-label="What stands in the room">A loom, a spinning wheel, shelves of folded cloth</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Home">Nursery</td>
+<td role="cell" data-label="Storey">Both</td>
+<td role="cell" data-label="What stands in the room">A bunk bed, a cradle, a wardrobe</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Home">Bedroom</td>
+<td role="cell" data-label="Storey">Upstairs</td>
+<td role="cell" data-label="What stands in the room">A bed, a wardrobe, a desk, a dresser</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Home">Store</td>
+<td role="cell" data-label="Storey">Upstairs</td>
+<td role="cell" data-label="What stands in the room">Shelves, barrels, sacks and chests</td>
+</tr>
+</tbody>
+</table>
+<p><code>FurnitureOf</code> and <code>UpstairsOf</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/common/content/furniture.cc"><code>common/content/furniture.cc</code></a>) have a list of pieces for each use, in the order of
+their claim to the floor. A piece names a wall and how far along it stands, which makes one list fit rooms from 4 to
+6.6 m wide.</p>
+<ul>
+<li>The lists say near and far in place of left and right, for the side with the door and the one away from it. A
+  room is a mirror image of the list when the door is on the other side.</li>
+<li>A piece slides along the wall past what already stands there. One that is still in the way of another
+  piece is left out, as it is when it would stand in the door or within 0.9 m of the middle of the room.</li>
+<li>The server and the clients work out the same list for the ground floor. <code>PlanOf</code> makes a collider of each piece
+  except the rug. Bodies walk around it and stand on it after a jump, while it leaves the view free (<code>open</code>). The
+  storeys above are seen through their windows alone, by the clients.</li>
+</ul>
+<p>The client draws a room in three steps, with the windows in the walls.</p>
+<table data-phone="rows" data-columns="3" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Step</th>
+<th role="columnheader">Files in <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/tree/main/client/scenery"><code>client/scenery/</code></a></th>
+<th role="columnheader">What it adds</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Step"><code>AddFurniture</code></td>
+<td role="cell" data-label="Files in client/scenery/"><a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/furniture.cc"><code>furniture.cc</code></a>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/joinery.cc"><code>joinery.cc</code></a>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/weaving.cc"><code>weaving.cc</code></a>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/hearths.cc"><code>hearths.cc</code></a>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/wares.cc"><code>wares.cc</code></a></td>
+<td role="cell" data-label="What it adds">The pieces and what lies on them. One that would stand before a window ends under the sill (<code>HighOf</code>)</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Step"><code>HangOnWall</code></td>
+<td role="cell" data-label="Files in client/scenery/"><a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/hangings.cc"><code>hangings.cc</code></a></td>
+<td role="cell" data-label="What it adds">Pictures, maps, mirrors, tapestries, pans, herbs, tools or a clock, by the use of the room, where neither a window nor a tall piece takes the wall</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Step"><code>HangCurtains</code> and <code>HangFromBeam</code></td>
+<td role="cell" data-label="Files in client/scenery/"><a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/hangings.cc"><code>hangings.cc</code></a></td>
+<td role="cell" data-label="What it adds">Cloth beside the windows, and herbs, onions and hams under a beam</td>
+</tr>
+</tbody>
+</table>
+<p>The boards take the color of the beams, while rugs, quilts, cushions and shields take the color of the door. A hearth
+is of the stone of the house. The fire in it is one of the land's <code>fires</code>, burns by day and night, and is drawn within 37 m of
+the camera (<code>kHearthsFar</code>), where the panes stop hiding the room.</p>
+<h3 id="doors">Doors<a class="headerlink" href="#doors" title="Permanent link">&para;</a></h3>
+<p>A door swings into the room on hinges at the edge, up to 88 degrees, when a player comes within 2.6 m of it or
+an NPC walks by at that distance, and it closes after they leave. Each client works the angle out from the
+figures that it shows (<code>Swung</code> in <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/doors.cc"><code>client/scenery/doors.cc</code></a>), which takes no message from the server, and the
+doorway is open to walk through on the server at all times. A leaf stops short of a body in the way and gives
+way to one that walks into it. The hinge line leans with the wall, and <code>Turned</code> moves a place on the door round
+it at the same height, which keeps the leaf clear of the frame of a crooked house. The doors of a town are one
+mesh, in which the corners of a door are written again while it moves.</p>
+<p>An NPC that stands by a door leaves it closed, since the merchants would hold theirs open all day. A monster
+beside a door leaves it closed as well, and pushes it open as it walks through after a player.</p>
+<h3 id="streets">Streets<a class="headerlink" href="#streets" title="Permanent link">&para;</a></h3>
+<p><code>LayCobbles</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/paving.cc"><code>client/scenery/paving.cc</code></a>) lays each lane in rows across the way and each square in rings,
+a stone at a time, as high as the terrain says players stand. The ground's mesh sinks under them
+(<code>SunkFor</code>), a plain bed shows between them and from afar, and grass and plants keep off them. A cobble has a
+flat top with sides that slope down to the joint. The courts of <a href="../castles/#drawing">a castle</a> and the lobbies of
+<a href="../factions/#campus-martius">Campus Martius</a> are laid in the same way. One in seven stands about 2 cm higher and is lighter in
+color, and nearly one in five has settled lower and is darker, which makes the relief readable from the height
+of the camera. In the Meadows a road goes on from the end of the lane at each of the four ways in.</p>
+<p>A lane that ends in the open goes on for 8 m (<code>Paved::kFrays</code>), where it narrows to 40% of the width
+(<a href="../api/scenery/#paved-frayed"><code>Paved::Frayed</code></a>). The bed stops, the ground comes back up over the first third, more and more cobbles are
+missing, and the ones left are smaller, mossier and further apart.</p>
+<h3 id="a-crossing">A crossing<a class="headerlink" href="#a-crossing" title="Permanent link">&para;</a></h3>
+<p><code>RaiseCrossing</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/crossing.cc"><code>client/scenery/crossing.cc</code></a>) builds the platform for the gates of a land
+(<a href="../world/#crossings">Crossings</a>) once, as the land loads, in the pieces that bring the town's buildings to the
+chunks of the land.</p>
+<ul>
+<li>Stones lie in rings round a medallion, a row at a time. <code>Outside</code> cuts them where a path or the yard of a gate
+  crosses them, into convex pieces, which <code>Slab</code> insets for the joints.</li>
+<li><code>Growth</code> puts moss and tufts in the joints, more of them toward the edge.</li>
+<li>A taper is a six-sided stone in six courses, which leans a little and thins to half the width at the top, where an
+  iron bowl holds the fire.</li>
+<li>The tapers and the ruin burn with the <a href="#fire">fire</a> that all lands share. By night each one is a point
+  light (<code>FlameLights</code>), and the reach of the light comes from the height of the flame.</li>
+<li><a href="../api/scenery/#crossingscene-bulks"><code>CrossingScene::bulks</code></a> has the boxes of the basalt and of the cloth of the banners, which the follow camera stays
+  in front of. A player that comes out of the gate of Candlemere has the tall banner 11 m behind them, closer than the
+  camera is by default.</li>
+<li>A gate on a crossing is the same set of cubes as elsewhere (<code>GateCubes</code>, <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/gate.cc"><code>client/scenery/gate.cc</code></a>).</li>
+</ul>
+<h3 id="the-magic-of-a-gate">The magic of a gate<a class="headerlink" href="#the-magic-of-a-gate" title="Permanent link">&para;</a></h3>
+<p>A knot of strands hangs 2 m over the platform of a gate, in the <code>magic</code> of the biome it leads to
+(<a href="../world/#biomes">Biomes</a>). <code>Knots</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/knots.cc"><code>client/scenery/knots.cc</code></a>) builds one mesh of about 7,000 triangles for all
+gates and draws it once per gate in view. The vertices hold which part they belong to and where on it they lie,
+and <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/knot.vert"><code>knot.vert</code></a> works out their places on each frame from three numbers.</p>
+<table data-phone="rows" data-columns="3" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Uniform</th>
+<th role="columnheader">Range</th>
+<th role="columnheader">Meaning</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Uniform"><code>phase</code></td>
+<td role="cell" data-label="Range">s</td>
+<td role="cell" data-label="Meaning">how long the knot has moved, which runs at 0.8 of the clock at rest and at 1.7 near a player</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Uniform"><code>anger</code></td>
+<td role="cell" data-label="Range">0 to 1</td>
+<td role="cell" data-label="Meaning">how close the player is, from 11 m down to 2.5 m, eased over about a third of a second</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Uniform"><code>gulp</code></td>
+<td role="cell" data-label="Range">0 to 1</td>
+<td role="cell" data-label="Meaning">how far the knot is into swallowing a figure</td>
+</tr>
+</tbody>
+</table>
+<table data-phone="pair" data-columns="2">
+<thead>
+<tr>
+<th>Part</th>
+<th>How it moves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 tongues</td>
+<td>Two follow each other round each of five closed loops, tilted at different angles. A stretch of a loop leaves the knot at irregular times and returns</td>
+</tr>
+<tr>
+<td>5 whips</td>
+<td>Shoot out of the core, come loose at the foot and return. All five reach for a figure that goes in</td>
+</tr>
+<tr>
+<td>Core</td>
+<td>A ball with spikes that change places nine times a second</td>
+</tr>
+<tr>
+<td>14 shards</td>
+<td>Fly off and shrink</td>
+</tr>
+<tr>
+<td>3 bolts</td>
+<td>Strike one of the crystals over the pillars for a tenth of a beat, two times out of three, or the paving on a crossing, where a gate has neither (<a href="../api/scenery/#knot-struck"><code>Knot::struck</code></a>)</td>
+</tr>
+</tbody>
+</table>
+<p><a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/knot.frag"><code>knot.frag</code></a> gives them three flat tones, with an edge of ink where a surface turns away from the camera and cracks
+of light in the dark core. The tones don't depend on the time of day. Between two poses of a figure the knot keeps
+the same shape too when the game holds poses (<code>Knots::set_rate</code>).</p>
+<p>A player that arrives stands with the gate behind them, where the camera looks through the knot. A knot stays whole
+there and shrinks to the size that fits beside the line from the camera to the chest of the player
+(<a href="../api/scenery/#knots-fits"><code>Knots::Fits</code></a>), down to nothing where it is on the line. It shrinks close to the camera in the same way, before the
+whips reach the lens. A click takes the knot at the size it is drawn with (<code>PickKnot</code>), and goes through one that
+has shrunk to less than a quarter. The knot covers the monsters behind it, which a click picks in a fight alone.</p>
+<p><img alt="A player in front of the gate to the Ashlands, with the ring that the magic opened into before on the left, and the small whole knot of today on the right" src="../screens/gate-magic.webp" /></p>
+<p>A player on the way through a gate is drawn into the knot over 0.6 s and dissolves on the way
+(<a href="../api/figures/#transits-swallow"><code>Transits::Swallow</code></a>), as do others that leave from a gate. <code>PickKnot</code> finds the knot under the pointer.</p>
+<h3 id="towers-of-campus-martius">Towers of Campus Martius<a class="headerlink" href="#towers-of-campus-martius" title="Permanent link">&para;</a></h3>
+<p><code>TowerCubes</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/towers.cc"><code>client/scenery/towers.cc</code></a>) builds a <a href="../factions/#towers">tower</a> from 92 instances of the shapes in
+<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/render/cube.h"><code>client/render/cube.h</code></a>, 7.3 m high.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>      ,|     |,        four tips and horns, which hold the magic
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>     //  /\   \\       crystal
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    [__|__|__|__]      rim, 2.9 m across
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>      \_______/        collar and a hoop in the faction's color
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>      |__|__|_|        three courses that come off
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>      |_|__|__|
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>     [_|__|__|_]       two courses that stay as the stump
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>   [___|___|____]      two courses of the foot, 3.6 m across
+</span></code></pre></div>
+<ul>
+<li>A course is a ring of eight beveled stones (<code>RingStone</code>), half a stone round from the one below. Each has a
+  shade by the place, and about two in five are warmer or cooler than the rest, as in the walls of a town.</li>
+<li>The horns lean out from the rim and the tips lean back in, to 1 m from the middle.</li>
+<li>Banners with two tails hang on the four sides, and glowing crystals stand on the foot and in the wall between them.</li>
+</ul>
+<p>A tower comes apart as it is hurt. <code>TowerStones</code> lists the stones with the share of the tower's health at which each
+one comes off, and <code>Limbs</code> drops them as rigid bodies, as it does the
+<a href="../figures/#pieces-that-fall-off-monsters">pieces of monsters</a>.</p>
+<table data-phone="rows" data-columns="2" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Health left</th>
+<th role="columnheader">What comes off</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Health left">75%, 65%, 55% and 45%</td>
+<td role="cell" data-label="What comes off">A tip</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Health left">50% and 30%</td>
+<td role="cell" data-label="What comes off">A crystal at the foot</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Health left">35% and 25%</td>
+<td role="cell" data-label="What comes off">A horn</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Health left">0</td>
+<td role="cell" data-label="What comes off">The rest, which is the stones of three courses and the rim, the hoop, the collar, the banners with their rods, and what is left of the claws and crystals</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>At 0 the stones start with the velocity of a tower that tips over at 0.8 rad/s about the foot, away from the
+  last blow, and 0.9 m/s outward, which has the top land farthest out.</li>
+<li>The foot and the two courses on it stay as the stump, 1.75 m high, with four broken stones on top. <code>StumpShapes</code>
+  makes static bodies of the courses, which the stones land on and roll off.</li>
+<li>The stones lie for 20 s (<a href="../api/figures/#limbs-krubblelies"><code>Limbs::kRubbleLies</code></a>) and crumble.</li>
+<li>Dust in the color of the stone rolls out at the foot as the tower gives way and 1.1 s later where the top comes
+  down, 3.5 m away (<a href="../api/figures/#fx-raise"><code>Fx::Raise</code></a>), which is the <code>PUFFS</code> art that a hard landing of a player raises.</li>
+<li><code>Soundboard::Fall</code> plays the <a href="../sound/#collapsing-towers">collapse</a>, with the main blow timed to the top.</li>
+<li>A tower back at full health has all the stones again. One that comes into sight hurt or fallen is drawn
+  without the stones it has lost.</li>
+</ul>
+<p><img alt="A tower of Concordia that has lost the points of the claws, tips over, breaks into stones and lies beside the stump" src="../screens/tower-falls.webp" /></p>
+<p><code>TowerMagic</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/tower_magic.cc"><code>client/scenery/tower_magic.cc</code></a>) works out a list of knots per frame, which <code>Knots::Draw</code> draws with
+the mesh and shader of the gates.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a> into the swing   0 ------- 0.45 s ------- hit_ms ------- + 0.3 s
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a> ball             | grows over the tower | flies at the player | bursts |
+</span></code></pre></div>
+<table data-phone="rows" data-columns="3" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Knot</th>
+<th role="columnheader">Size, against a gate's</th>
+<th role="columnheader">What it follows</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Knot">Vortex</td>
+<td role="cell" data-label="Size, against a gate&#x27;s">0.85</td>
+<td role="cell" data-label="What it follows">Hangs between the claws. The <code>anger</code> rises to 0.35 once the tower has lost health and to 1 while it throws, and it shrinks to nothing in half a second as the tower falls</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Knot">Ball</td>
+<td role="cell" data-label="Size, against a gate&#x27;s">0.32</td>
+<td role="cell" data-label="What it follows">Has a bright core (<code>hot</code>), and whips that stream out behind it. It aims at the player until it lands</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Knot">Burst</td>
+<td role="cell" data-label="Size, against a gate&#x27;s">up to 0.45</td>
+<td role="cell" data-label="What it follows">Opens and closes round the player, with petals in the faction's color</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A vortex and a ball are point lights too (<code>Knots::LightOf</code>).</li>
+<li><a href="../api/sound/#soundboard-burst"><code>Soundboard::Burst</code></a> plays the landing at the place of the player, synthesized with <code>Boom</code>.</li>
+</ul>
+<h3 id="bridges">Bridges<a class="headerlink" href="#bridges" title="Permanent link">&para;</a></h3>
+<p><code>BuildFootbridges</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/footbridge.cc"><code>client/scenery/footbridge.cc</code></a>) builds the mesh of each of the land's
+<a href="../island/#bridges">bridges</a> from the deck that players walk on, with rolls from a seed that the place
+gives. The whole of it goes into the meshes of the chunk that the middle is in.</p>
+<table data-phone="pair" data-columns="2">
+<thead>
+<tr>
+<th>Part</th>
+<th>How it's made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deck</td>
+<td>Planks 17 to 33 cm wide laid across, with gaps of 1 to 6 cm, ends that stick out by 5 to 27 cm, and a slight skew and tilt. Two are newer wood</td>
+</tr>
+<tr>
+<td>Beams</td>
+<td>Two under the planks, hewn, with a thickness that changes along them</td>
+</tr>
+<tr>
+<td>Rails</td>
+<td>Posts about every 1.9 m that lean a little, a handrail that dips between them and lies on their inside, a thinner rail at half the height, and one or two braces in most bays</td>
+</tr>
+<tr>
+<td>Piles</td>
+<td>Round logs, darker and green up to 16 to 26 cm over the water, with a beam across their heads, a cross between the two of a pair and struts up to the beams</td>
+</tr>
+<tr>
+<td>Ends</td>
+<td>Stones along the bank at both sides, and a taller post with a lantern of the town's kind on opposite sides</td>
+</tr>
+<tr>
+<td>Growth</td>
+<td>Moss from the ends of some planks inward, in some seams and on some posts, more of it in damp stretches, of which a bridge has at least two, and ivy up three posts and along the rail beside them, with leaves that sway as those on the town's wall do</td>
+</tr>
+</tbody>
+</table>
+<p>The planks, rails, piles and posts cast shadows and show in the river's mirror. The nails, cracks and moss
+are in the fine meshes, which are drawn within reach of the camera. The bridge lanterns light up with
+those of the roads (<code>BridgeLanterns</code>).</p>
+<h3 id="fire">Fire<a class="headerlink" href="#fire" title="Permanent link">&para;</a></h3>
+<p><code>Fires</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/flames.h"><code>client/scenery/flames.h</code></a>) draws the fires of a frame in one call, in the flame style of <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/strokes.frag"><code>strokes.frag</code></a>
+that the skills use as well, among them the firebird. A <code>Flame</code> has a place, a height, the radius of the foot
+and a color.</p>
+<p><img alt="A campfire on the square at night, with orange tongues that end in red tips" src="../screens/campfire.webp" /></p>
+<table data-phone="rows" data-columns="3" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Fire</th>
+<th role="columnheader">Height</th>
+<th role="columnheader">Radius of the foot</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Fire">Campfires (<code>CampfireFlames</code>)</td>
+<td role="cell" data-label="Height">0.95 m, less in the rain</td>
+<td role="cell" data-label="Radius of the foot">0.34 m</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Fire">Bowls in the canyons (<code>FireFlames</code>)</td>
+<td role="cell" data-label="Height"><code>fires.flame</code> of the land, 1.2 m in Campus Martius</td>
+<td role="cell" data-label="Radius of the foot">0.36 m</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Fire">Bowls of the tapers on a crossing</td>
+<td role="cell" data-label="Height">1.05 to 1.3 m</td>
+<td role="cell" data-label="Radius of the foot">0.3 m</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Fire">Fireplaces of a castle (<code>AddFireplace</code>)</td>
+<td role="cell" data-label="Height">2.7 m in the great hall, 1.5 to 1.6 m in other rooms</td>
+<td role="cell" data-label="Radius of the foot">1.1 m, and 0.5 to 0.6 m</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Fire">Lights of a ruin</td>
+<td role="cell" data-label="Height">0.4 m</td>
+<td role="cell" data-label="Radius of the foot">0, which ends in a point</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Fire">Figures that burn (<code>AddBlaze</code>)</td>
+<td role="cell" data-label="Height">0.34 to 1.5 m on a player</td>
+<td role="cell" data-label="Radius of the foot">0.09 to 0.42 m</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A fire is a strip that turns to the camera. The alpha falls from 1 at the foot to 0.1 at the top, and noise
+  that rises at 2.2 m/s eats away more of it where the alpha is low, which parts the top into tongues.</li>
+<li>The heat at a pixel picks one of three flat tones, which are a dark red rim, the color of the fire and a pale
+  core.</li>
+<li>The place of a fire sets the seed and the phase, which keeps fires next to each other out of step.</li>
+<li>A fire hides the outlines of what is behind it, and starts to fade halfway into the fog of the land.</li>
+<li>Campfires have smoke (<code>DrawCampfireSmoke</code>), which gets thicker and paler as the rain puts them out.</li>
+</ul>
+<h3 id="lamplight">Lamplight<a class="headerlink" href="#lamplight" title="Permanent link">&para;</a></h3>
+<p>A town's windows, lanterns and lit tree shine on the walls and the cobbles round them and leave the ground
+between them dark. <code>Lamplight</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/lamplight.cc"><code>client/scenery/lamplight.cc</code></a>) works their light out once as the land loads,
+on several threads. It fills a grid of 25 cm cubes with the town's solids, a bit for each in blocks of 64
+cubes, which takes 1.2 MB for the town of the Meadows. From each corner of the ground and the buildings it walks
+to the lights in reach, and keeps the light that arrives and how shut in from the sky the corner is, as under
+eaves and in alleys, in the vertex attribute that holds a tangent in other games.
+Stones, panes and the parts of furniture under 12 cm take one light for a face. The Meadows come to 3.4
+million such places and 7 million ways to a light, most of them in the furnished rooms.
+The lamps in a room light the walls and the door, and <code>Lamplight::At</code> leaves them out of the light on the
+outer walls, the roofs and the street, which the lights in front of the windows stand for.
+<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/world.frag"><code>world.frag</code></a> adds the lamplight as <code>lamplight</code> rises at dusk and darkens the sky's light by the rest, at the
+same cost for one lantern as for forty. Up to three quarters of the moonlight gives way to it, since a moon
+over a lamp would wash the pool of light out and draw a house's shadow through it.</p>
+<p>Figures, grass and puddles get the same lights from the <code>GlowMap</code> (<a href="../shaders/#post-processing">Post-processing</a>) when
+soft light is on. The map keeps the share of the light that the land is painted with in the alpha of the
+colors, which <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/world.frag"><code>world.frag</code></a> leaves out where it draws the land. A light for the figures alone has twice
+the share there, which grass and plants leave out as well. <code>Lamplight::SightFrom</code> walks the grid from each
+light on 48 ways round it, and a row of a small texture holds how far it gets before a wall on each, which
+stops the light in the map there as well. A town's campfires, which flicker and burn by day too, are in the
+map alone, with a separate sight and a reach of 6.5 m where a fire in the wild has 15 m.</p>
+<p>The windows glow in colors a little apart, since panes differ from each other, and some rooms are dark.</p>
+<h3 id="the-camera-in-town">The camera in town<a class="headerlink" href="#the-camera-in-town" title="Permanent link">&para;</a></h3>
+<p><code>BulksOf</code> gives the camera a box for each floor of a house, which juts out and leans as the floor does
+(<code>BulksOfHouse</code> in <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/houses.h"><code>client/scenery/houses.h</code></a>), and a box for the roof that leans in up to the ridge.
+The clock tower and the other towers have theirs too, and <code>WallBulks</code> adds boxes along the wall round the town,
+open at the four ways in. <code>FollowCamera</code> comes in front of one that stands between it and the player in about 0.3 s.
+It also checks the lines of sight that a run and a turn of the view lead to within the next 0.35 s (<code>kForesees</code>), as far
+as the player can walk that way. It starts to come in, to 2.5 m at most, before the corner of a house gets there. Running
+along 3,640 straight lines through Kindlewick at 5 m/s, a box stands between the camera and the chest of the player in
+1.0% of the frames. Without the look ahead it was 5.3%, in stretches of about a quarter of a second. A turn counts up
+to 60° ahead (<code>kMostSwing</code>), which a flick of the mouse outruns.
+The line of sight that it checks gets 2 cm wider on both sides per meter from the player (<code>kSpread</code>), since the beams
+and eaves stick out of the boxes and cover more of the picture close to the lens. The camera waits until the way has
+been clear for 0.9 s (<code>kHolds</code>), which keeps a row of houses from pumping it in and out, and then takes about 2 s to
+go back. Nearer than 5 m (<code>kHoldsFrom</code>) the wait shrinks with the distance, down to 0.2 s at 1 m, since the player
+fills the picture there. The table has what it does where the player has a wall behind them. Chimneys and dormers have
+no box, since the camera would jump in and out as the player walks past them, and they can hide the player for a
+moment.</p>
+<table data-phone="rows" data-columns="2" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Room behind the player</th>
+<th role="columnheader">The camera</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Room behind the player">1.6 m or more (<code>kCornered</code>)</td>
+<td role="cell" data-label="The camera">Comes in front of the wall and stays at the same height</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Room behind the player">Less than that</td>
+<td role="cell" data-label="The camera">Looks from higher up, at the first pitch with 1.6 m of room, up to 68° (<code>kClimbs</code>)</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Room behind the player">Less than that at 68° too</td>
+<td role="cell" data-label="The camera">Climbs the wall to 2.6 m over the chest and stays 25 cm in front of it (<code>kOffTheWall</code>). It keeps the same direction, which moves the player toward the lower edge of the picture, and tilts down further once the chest is 14° under the middle (<code>kUnderTheMiddle</code>)</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Room behind the player">The same under a roof, as in an archway</td>
+<td role="cell" data-label="The camera">Stays at the same height and comes in as close as 1 m (<code>kPressed</code>), and up to the chest where the wall is nearer than that. It's back at 1 m about 0.3 seconds after such a wall is gone. The player is left out of the picture from 1.1 m</td>
+</tr>
+</tbody>
+</table>
+<p>A player in a house is looked at from the same distance as one outside, since a camera within a room of 4 m
+would show the back of their head. <code>ClearFor</code> leaves the boxes of the house out, and <code>HouseCut</code>
+(<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/render/house_cut.h"><code>client/render/house_cut.h</code></a>) opens the house up like a doll's house.</p>
+<table data-phone="rows" data-columns="2" data-labels="long" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Part</th>
+<th role="columnheader">Gone while the player is in the room</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Part">The roof, the storeys above, the chimneys and what hangs on the front</td>
+<td role="cell" data-label="Gone while the player is in the room">Always</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Part">The ceiling</td>
+<td role="cell" data-label="Gone while the player is in the room">When the camera is less than 45 cm under it, or over it</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Part">One of the four walls</td>
+<td role="cell" data-label="Gone while the player is in the room">When the camera is 15 cm or more behind it</td>
+</tr>
+</tbody>
+</table>
+<p>A part takes a quarter of a second to go or to come back, in the dots that the world shader thins a crown with. A
+player counts as inside from the doorway on, and as outside again 80 cm in front of the wall, which keeps the
+house from changing back and forth under someone that stands on the steps. The parts of a house lie one after
+another in the mesh of the square it stands in (<a href="../api/scenery/#chunk-stand"><code>Chunk::Stand</code></a>), and <a href="../api/rendering/#landscene-drawcut"><code>LandScene::DrawCut</code></a> draws the ones that are left. The shadow map
+keeps the house whole, and the room stays in that shade.</p>
+<p>The client builds the town again with the land, so that saving <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/data/world.txtpb"><code>world.txtpb</code></a> while the client runs with
+<code>--watch</code> redraws them, as it does the palisade.</p>
+<h3 id="what-gives-way-to-the-camera">What gives way to the camera<a class="headerlink" href="#what-gives-way-to-the-camera" title="Permanent link">&para;</a></h3>
+<p>A camera that follows the player from 4 to 40 m passes through the crowns of the woods. <code>Parting</code>
+(<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/render/parting.h"><code>client/render/parting.h</code></a>) says how much is left of a leaf, a trunk or a wall at a place, and
+<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/parting.glsl"><code>parting.glsl</code></a> has the same sum for the GPU.</p>
+<ul>
+<li>Near the lens a surface thins out and is gone before the camera reaches it, which keeps the camera from
+  showing the inside of a crown. At 15 m from the player, leaves start to thin 4 m from the lens and are gone
+  at 1.4 m, trunks and street furniture from 1 m to 0.3 m, and walls from 0.6 m to 0.25 m.</li>
+<li>Between the lens and the chest of the player the leaves lose up to 55% of their dots, in a round part with a
+  soft edge that narrows toward the lens and grows with the distance of the camera. Walls stay solid there, since
+  the camera moves in front of them. What stands beside the player or behind them stays whole.</li>
+<li>The single leaves in front of a crown shrink to the share that is left there. Those of a fir shrink to the square of that share,
+  since they lie in more layers.</li>
+<li>Street furniture loses up to 70% of the dots in the same part. That covers stalls, wells, lamp posts, flags,
+  props, fountains with their water, the lanterns along the roads, and the tapers, the ruin and the signposts of a
+  crossing. The camera doesn't move in front of these, since it would jump with each post that a player runs past.</li>
+<li>A shop sign is gone in that part and close to the lens, since it hangs at the height of the camera and is 1 m tall.</li>
+<li>A tower of Campus Martius goes by the rule of street furniture until it falls (<code>PartedTowers</code> in
+  <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/parted_towers.h"><code>client/scenery/parted_towers.h</code></a>). The vortex shrinks between the lens and the player, as the magic of a gate does,
+  while a ball that it throws stays the same size.</li>
+<li>A trunk that hides the player fades as a whole, with the boughs and roots, to a third of the strength
+  (<code>TrunkFades</code> in <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/render/parting.h"><code>parting.h</code></a>). A hole in it that followed the camera would draw more attention than the player.</li>
+<li>The water of a fall, from a hill or a floating island, thins out by the rule of the leaves. A stream on the ground
+  stays whole.</li>
+<li>Boughs more than 4 m over the player go by the rule of the trunks at first and by the rule of the leaves
+  from 9 m on, so that a crown doesn't leave the branches in the air. For the limbs of a bare tree these heights
+  are 1 m and 3 m, because they start lower down, and they thin out from twice as far from the lens as leaves, because
+  they would lie across the whole picture. Their place on the <a href="../scenery/#bark">bark</a> marks them.</li>
+</ul>
+<table data-phone="rows" data-columns="6" data-labels="long" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Left</th>
+<th role="columnheader">Leaves</th>
+<th role="columnheader">Trunks and boughs</th>
+<th role="columnheader">Street furniture</th>
+<th role="columnheader">Shop signs</th>
+<th role="columnheader">Buildings and the town's wall</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Left">Whole from the lens, at a distance of d meters</td>
+<td role="cell" data-label="Leaves">1 + 0.2 d, from 2 to 6 m</td>
+<td role="cell" data-label="Trunks and boughs">1 m</td>
+<td role="cell" data-label="Street furniture">1 m</td>
+<td role="cell" data-label="Shop signs">3.6 m</td>
+<td role="cell" data-label="Buildings and the town&#x27;s wall">0.6 m</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Left">Gone</td>
+<td role="cell" data-label="Leaves">0.35 of that</td>
+<td role="cell" data-label="Trunks and boughs">0.3 m</td>
+<td role="cell" data-label="Street furniture">0.3 m</td>
+<td role="cell" data-label="Shop signs">1.5 m</td>
+<td role="cell" data-label="Buildings and the town&#x27;s wall">0.25 m</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Left">Half the width of the thinned part at the player</td>
+<td role="cell" data-label="Leaves">1 + 0.13 d</td>
+<td role="cell" data-label="Trunks and boughs"></td>
+<td role="cell" data-label="Street furniture">1 + 0.13 d</td>
+<td role="cell" data-label="Shop signs">1 + 0.13 d</td>
+<td role="cell" data-label="Buildings and the town&#x27;s wall"></td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Left">Half the height</td>
+<td role="cell" data-label="Leaves">1.4 + 0.13 d</td>
+<td role="cell" data-label="Trunks and boughs"></td>
+<td role="cell" data-label="Street furniture">1.4 + 0.13 d</td>
+<td role="cell" data-label="Shop signs">1.4 + 0.13 d</td>
+<td role="cell" data-label="Buildings and the town&#x27;s wall"></td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Left">Dots gone in the middle</td>
+<td role="cell" data-label="Leaves">55%</td>
+<td role="cell" data-label="Trunks and boughs"></td>
+<td role="cell" data-label="Street furniture">70%</td>
+<td role="cell" data-label="Shop signs">100%</td>
+<td role="cell" data-label="Buildings and the town&#x27;s wall"></td>
+</tr>
+</tbody>
+</table>
+<p><code>GivesAs</code> (<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/scenery/buildings.cc"><code>client/scenery/buildings.cc</code></a>) sorts the buildings of a town into these columns, and a test compares it with
+the boxes of <code>BulksOf</code>. The moving cloth of the flags is a separate mesh (<code>Movers</code>), which <code>LandScene::DrawMovers</code>
+draws by the rule of the street furniture while one of the <code>boxes</code> is in the way, and with the shader of the land
+otherwise. <a href="../api/rendering/#renderer-sharedprograms"><code>Renderer::SharedPrograms</code></a> gives the light of a frame to <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/parting.frag"><code>parting.frag</code></a> in the frames that draw with it.</p>
+<p><a href="../api/rendering/#trunkfades-update"><code>TrunkFades::Update</code></a> looks once per frame for trunks on the line from the camera to the chest of the player. At most two
+fade at once, those nearest to the middle of the body, and the rule depends on whether the player stands. A player in a
+fight stays behind a trunk, while one that runs is past most of them before they would have faded.</p>
+<table data-phone="rows" data-columns="3" data-labels="long" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">The camera and the player</th>
+<th role="columnheader">A trunk counts when it hides</th>
+<th role="columnheader">And starts to fade after</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="The camera and the player">Move at less than 1.5 m/s, as in most fights</td>
+<td role="cell" data-label="A trunk counts when it hides">The middle of the body, which is about half of it</td>
+<td role="cell" data-label="And starts to fade after">0.1 s</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="The camera and the player">Move faster</td>
+<td role="cell" data-label="A trunk counts when it hides">20 cm on both sides of the middle, which leaves out a thinner trunk</td>
+<td role="cell" data-label="And starts to fade after">0.5 s</td>
+</tr>
+</tbody>
+</table>
+<p>The fade takes a quarter of a second. The trunk comes back in the same time once the edge is 30 cm away from the middle
+of the body.</p>
+<p><a href="../api/rendering/#landscene-drawfaded"><code>LandScene::DrawFaded</code></a> blends such a trunk over the finished land, figures and water. <code>DepthLayer</code>
+(<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/render/depth_layer.h"><code>client/render/depth_layer.h</code></a>) first takes the depth of the faded trunks alone, and <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/parting.frag"><code>parting.frag</code></a> then draws the
+pixels that match it, which blends the nearest surface of a trunk once, independent of the order of the triangles. The
+trunk leaves no depth in the frame, and the outlines that a style finds in the depth belong to what stands behind
+it. <code>LayerEdge</code> in <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/parting.glsl"><code>parting.glsl</code></a> draws the outline of the trunk from the layer, at the same strength as the wood. With a
+trunk 4 m in front of the player this and the thinned leaves take 0.4 ms of the GPU on an M4 Pro at 1920 by 1028.</p>
+<p>A fall is blended in the same way, since dots in white water look like noise. <a href="../api/scenery/#falls-draw"><code>Falls::Draw</code></a> compares the boxes around
+the falls with the thinned part. A fall that reaches it is drawn three times, once into the <code>DepthLayer</code>, once for
+the water that stays whole, and once for the thinned water, which is blended and leaves no depth. The two parts
+overlap from 99% of the full strength on, where the blended one takes the mark of the <a href="../art-styles/#lines">outlines</a>
+off the frame, since the break in the depth would draw a line around the opening. What stands behind the water keeps
+the outlines. The mirror in the water draws the falls whole.</p>
+<p><img alt="A fall of a floating island drawn whole at the left, and thinned out in front of the player at the right" src="../screens/waterfall-parting.webp" /></p>
+<p>Leaves, and all wood close to the lens, are drawn in dots a pixel wide and without blending. Which dots go first comes
+from the place of the pixel on the screen, by a sequence that spreads them evenly at each share
+(<code>Parted</code> in <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/parting.glsl"><code>parting.glsl</code></a>). They keep still while the camera moves, and what's behind shows through as if
+through a veil. Where several leaves lie behind each other, the dots of the nearest one that is left win, which
+saves sorting them. The lines of the print would go round each dot, and the dots write the same mark
+into the frame as a blade of grass does, which tells it to leave them out.</p>
+<p>The dots need a <code>discard</code>, which would cost the whole world the sorting described under <a href="../frame/#crowds">Crowds</a>.
+<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/parting.frag"><code>parting.frag</code></a> is <a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/shaders/bark.frag"><code>bark.frag</code></a> with <code>PARTING</code> defined, and it draws few triangles. <code>LoadChunks</code> notes where the
+mesh of a chunk has the trees and buildings, in runs of 48 triangles with a box round each (<a href="../api/scenery/#chunk-stand"><code>Chunk::Stand</code></a>). For
+each frame <a href="../api/rendering/#landscene-part"><code>LandScene::Part</code></a> picks the runs that reach the lens or the thinned part and those of a trunk that
+fades, <code>DrawWhole</code> and <code>DrawBark</code> leave them out of their chunk, and <code>DrawParting</code> draws them after the rest of
+the land, where the depth of what is nearer already hides some of them. The shadow map and the mirror in the
+water draw the whole chunk, so a tree that dissolves or fades still casts a shadow. On an M4 Pro at 2560 by 1440
+this takes from 0 to 0.35 ms of the GPU in the woods and in the lanes, and about 0.6 ms while the lens is in the
+middle of a fir, where a part of it goes to the land that the needles hid before.</p>
+<p><a href="../api/rendering/#renderer-set-camera"><code>Renderer::set_camera</code></a> asks for it with the second argument, which the world sets and the login scene and the
+cinema don't. The magic over a gate shrinks instead of thinning out (<a href="#the-magic-of-a-gate">The magic of a gate</a>). A
+name shows through leaves that have thinned in front of it (<code>Sight</code> in
+<a target="_blank" rel="noopener" href="https://github.com/nanoMMO/nanoMMO/blob/main/client/ui/looks/sight.h"><code>client/ui/looks/sight.h</code></a>). Plants shrink into the ground within 2.4 m of the lens instead, as grass does within
+1.8 m.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+  
+<footer class="docs-foot">
+  
+    <nav class="docs-pager" aria-label="Previous and next page">
+      
+        <a href="../figures/" rel="prev">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Figures and moves</span>
+        </a>
+      
+      
+        <a href="../scenery/" rel="next">
+          <span>Grass, plants and islands</span>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      
+    </nav>
+  
+  <div class="docs-links">
+    <a href="https://github.com/nanoMMO/nanoMMO/edit/main/docs/buildings.md">Edit this page</a>
+    
+      <a class="docs-push" href="https://github.com/nanoMMO/nanoMMO">GitHub</a>
+    
+      <a href="https://discord.gg/VN4FYCXth5">Discord</a>
+    
+      <a href="https://www.reddit.com/r/nanoMMO/">Reddit</a>
+    
+      <a href="https://huggingface.co/nenuadrian">Hugging Face</a>
+    
+      <a href="https://nanommo.github.io/coverage/">Test coverage</a>
+    
+      <a href="https://www.youtube.com/playlist?list=PLJcOiy0pkaG4">The series on YouTube</a>
+    
+      <a href="https://mvgpt.nenuadrian.com">mvGPT</a>
+    
+      <a href="https://smollergraph.github.io">smollerGraph</a>
+    
+  </div>
+</footer>
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar" aria-label="Loading"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.sections", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../assets/javascripts/hello.js"></script>
+      
+        <script src="../assets/javascripts/search-key.js"></script>
+      
+        <script src="../assets/javascripts/tables.js"></script>
+      
+        <script src="../assets/javascripts/zoom.js"></script>
+      
+        <script src="../assets/javascripts/loops.js"></script>
+      
+        <script src="../assets/javascripts/fault.js"></script>
+      
+        <script src="../assets/javascripts/diagrams.js"></script>
+      
+        <script src="../assets/javascripts/math.js"></script>
+      
+        <script src="../assets/javascripts/winter.js"></script>
+      
+    
+  </body>
+</html>

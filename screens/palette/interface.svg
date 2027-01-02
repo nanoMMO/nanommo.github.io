@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 670 402" width="670" height="402" font-family="sans-serif" fill="#ECE0C6">
+<title>Interface</title>
+<rect width="670" height="402" rx="8" fill="#16110E"/>
+<text x="20" y="36" font-size="18" font-weight="bold">Interface</text>
+<text x="20" y="81" font-size="14">Wood and paper</text>
+<rect x="170" y="54" width="88" height="44" rx="3" fill="#16110E" stroke="#4E4036"/>
+<text x="170" y="112" font-size="11">Ink</text>
+<text x="170" y="125" font-size="10" fill="#96806A" font-family="monospace">#16110E</text>
+<rect x="266" y="54" width="88" height="44" rx="3" fill="#4E4036" stroke="#4E4036"/>
+<text x="266" y="112" font-size="11">Uncut wood</text>
+<text x="266" y="125" font-size="10" fill="#96806A" font-family="monospace">#4E4036</text>
+<rect x="362" y="54" width="88" height="44" rx="3" fill="#96806A" stroke="#4E4036"/>
+<text x="362" y="112" font-size="11">Waiting</text>
+<text x="362" y="125" font-size="10" fill="#96806A" font-family="monospace">#96806A</text>
+<rect x="458" y="54" width="88" height="44" rx="3" fill="#ECE0C6" stroke="#4E4036"/>
+<text x="458" y="112" font-size="11">Bone</text>
+<text x="458" y="125" font-size="10" fill="#96806A" font-family="monospace">#ECE0C6</text>
+<rect x="554" y="54" width="88" height="44" rx="3" fill="#E5D6B5" stroke="#4E4036"/>
+<text x="554" y="112" font-size="11">Cream</text>
+<text x="554" y="125" font-size="10" fill="#96806A" font-family="monospace">#E5D6B5</text>
+<text x="20" y="163" font-size="14">Accents</text>
+<rect x="170" y="136" width="88" height="44" rx="3" fill="#C43A22" stroke="#4E4036"/>
+<text x="170" y="194" font-size="11">Red</text>
+<text x="170" y="207" font-size="10" fill="#96806A" font-family="monospace">#C43A22</text>
+<rect x="266" y="136" width="88" height="44" rx="3" fill="#DBA442" stroke="#4E4036"/>
+<text x="266" y="194" font-size="11">Mustard</text>
+<text x="266" y="207" font-size="10" fill="#96806A" font-family="monospace">#DBA442</text>
+<rect x="362" y="136" width="88" height="44" rx="3" fill="#96A654" stroke="#4E4036"/>
+<text x="362" y="194" font-size="11">Green</text>
+<text x="362" y="207" font-size="10" fill="#96806A" font-family="monospace">#96A654</text>
+<text x="20" y="245" font-size="14">Names over heads</text>
+<rect x="170" y="218" width="88" height="44" rx="3" fill="#88BEE8" stroke="#4E4036"/>
+<text x="170" y="276" font-size="11">Our side</text>
+<text x="170" y="289" font-size="10" fill="#96806A" font-family="monospace">#88BEE8</text>
+<rect x="266" y="218" width="88" height="44" rx="3" fill="#F05C3E" stroke="#4E4036"/>
+<text x="266" y="276" font-size="11">Their side</text>
+<text x="266" y="289" font-size="10" fill="#96806A" font-family="monospace">#F05C3E</text>
+<rect x="362" y="218" width="88" height="44" rx="3" fill="#EB7858" stroke="#4E4036"/>
+<text x="362" y="276" font-size="11">Monsters</text>
+<text x="362" y="289" font-size="10" fill="#96806A" font-family="monospace">#EB7858</text>
+<rect x="458" y="218" width="88" height="44" rx="3" fill="#B2C26E" stroke="#4E4036"/>
+<text x="458" y="276" font-size="11">NPCs</text>
+<text x="458" y="289" font-size="10" fill="#96806A" font-family="monospace">#B2C26E</text>
+<text x="20" y="327" font-size="14">Numbers</text>
+<rect x="170" y="300" width="88" height="44" rx="3" fill="#E24A3A" stroke="#4E4036"/>
+<text x="170" y="358" font-size="11">Damage taken</text>
+<text x="170" y="371" font-size="10" fill="#96806A" font-family="monospace">#E24A3A</text>
+<rect x="266" y="300" width="88" height="44" rx="3" fill="#96CE68" stroke="#4E4036"/>
+<text x="266" y="358" font-size="11">Healing</text>
+<text x="266" y="371" font-size="10" fill="#96806A" font-family="monospace">#96CE68</text>
+</svg>
