@@ -1,7 +1,7 @@
 name: Pages
 
 # main has the pages of the series (scripts/deploy-site.sh in the series' own repository pushes them),
-# docs has the docs of the game and coverage its test coverage (the CI of nanoMMO/nanoMMO pushes them). A
+# docs has the docs of the game and coverage the test coverage (the CI of nanoMMO/nanoMMO pushes them). A
 # push to one of them deploys all three.
 on:
   push:

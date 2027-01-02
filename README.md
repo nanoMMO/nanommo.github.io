@@ -9,8 +9,8 @@ is deployed to [nanommo.github.io](https://nanommo.github.io), and each deploy r
 
 | Branch | What it has | Where it comes from |
 |---|---|---|
-| `docs` | the home page and the docs | [`docs/`](https://github.com/nanoMMO/nanoMMO/tree/main/docs) in nanoMMO/nanoMMO, pushed by its CI |
-| `coverage` | the test coverage report | the tests in nanoMMO/nanoMMO, pushed by its CI |
+| `docs` | the home page and the docs | [`docs/`](https://github.com/nanoMMO/nanoMMO/tree/main/docs) in nanoMMO/nanoMMO, pushed by the CI there |
+| `coverage` | the test coverage report | the tests in nanoMMO/nanoMMO, pushed by the CI there |
 | `main` | the episodes, the catalogue and the game in the browser | the repository the videos are made in |
 
 A push to one of them runs `.github/workflows/pages.yml`, where `.github/compose.py` joins them. It

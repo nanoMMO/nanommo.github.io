@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   nanoMMO in a browser, the game's client built as WebAssembly (the web preset, episode 76), on the
-  live server. The server has a page with the client of its own version, which this page shows in a
+  live server. The server has a page with the client of the version it runs, which this page shows in a
   frame while the server answers. Otherwise it starts the copy next to it, three files of the build
   that scripts/play-page.sh takes from the game at `released`. This page stands in for the game's
   client/ports/web/shell.html then.
@@ -129,7 +129,7 @@
           id="canvas"
           tabindex="0"
           role="application"
-          aria-label="The game. Tab goes into its windows, and the settings can read them aloud."
+          aria-label="The game. Tab goes into the windows, and the settings can read them aloud."
           oncontextmenu="event.preventDefault()"
         ></canvas>
         <div id="status" role="status">Loading…</div>
