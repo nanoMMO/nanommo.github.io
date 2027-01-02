@@ -1,5 +1,6 @@
 /
 /about/
+/book/
 /compared-ryzom-core/
 /compared-space-station-14/
 /content-as-code/
