@@ -1,0 +1,43 @@
+name: Pages
+
+# main has the pages of the series (scripts/deploy-site.sh in the series' own repository pushes them),
+# docs has the docs of the game and coverage the test coverage (the CI of nanoMMO/nanoMMO pushes them). A
+# push to one of them deploys all three.
+on:
+  push:
+    branches: [main, docs, coverage]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency: pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: series
+      - uses: actions/checkout@v7
+        with:
+          ref: docs
+          path: docs
+      - uses: actions/checkout@v7
+        with:
+          ref: coverage
+          path: docs/coverage
+      - run: python3 series/.github/compose.py series docs site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
